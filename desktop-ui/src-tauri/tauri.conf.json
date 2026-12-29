@@ -1,0 +1,44 @@
+{
+  "productName": "Arisa32 Bridge",
+  "version": "0.1.0",
+  "identifier": "com.arisa32.bridge",
+  "build": { "frontendDist": "../src" },
+  "app": {
+    "windows": [{
+      "label": "main",
+      "title": "Arisa32 Bridge",
+      "width": 850,
+      "height": 670,
+      "minWidth": 470,
+      "minHeight": 460,
+      "resizable": true,
+      "visible": true
+    }],
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+      "capabilities": [{
+        "identifier": "bridge-window",
+        "windows": ["main"],
+        "permissions": ["core:event:allow-listen", "core:event:allow-unlisten"]
+      }]
+    },
+    "withGlobalTauri": true
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "category": "Utility",
+    "publisher": "Arisa32",
+    "shortDescription": "Connect a local AdvData game library to Arisa32 on Android.",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.png", "icons/icon.icns", "icons/icon.ico"],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["English", "Indonesian"],
+        "customLanguageFiles": { "Indonesian": "Indonesian.nsh" },
+        "displayLanguageSelector": true
+      },
+      "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true }
+    }
+  }
+}

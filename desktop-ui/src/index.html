@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arisa32 Bridge</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Arisa32 Bridge</h1>
+    <span id="status" role="status">Memuat…</span>
+    <select id="language" aria-label="Bahasa / Language">
+      <option value="id">Indonesia</option>
+      <option value="en">English</option>
+    </select>
+  </header>
+  <main>
+    <p id="unix" class="notice" hidden data-i18n="unix"></p>
+    <section id="pair" hidden aria-labelledby="step">
+      <div id="scan" hidden>
+        <canvas id="qr" width="246" height="246" role="img" aria-label="QR Arisa32 Bridge"></canvas>
+        <details id="manual"><summary data-i18n="code"></summary><output id="pin"></output></details>
+      </div>
+      <div class="instructions">
+        <h2 id="step" aria-live="polite"></h2>
+        <p id="help"></p>
+        <p id="countdown"></p>
+        <div class="actions">
+          <button id="manage" data-i18n="manage" aria-controls="editor" aria-expanded="false"></button>
+          <button id="renew" data-i18n="renew"></button>
+        </div>
+      </div>
+    </section>
+    <fieldset id="editor" disabled>
+      <div class="row library">
+        <h2 data-i18n="games"></h2>
+        <button id="add" data-i18n="add"></button>
+      </div>
+      <p id="empty" data-i18n="empty"></p>
+      <p id="editHelp" hidden data-i18n="editHelp"></p>
+      <ul id="games"></ul>
+      <section id="connection" class="connection">
+        <h2 data-i18n="network"></h2>
+        <p data-i18n="lan"></p>
+        <p id="networkStatus" role="status"></p>
+        <button id="retry" data-i18n="retry" hidden></button>
+      </section>
+      <details id="advanced">
+        <summary data-i18n="advanced"></summary>
+        <div class="grid">
+          <label><span data-i18n="pc"></span><select id="pc"></select></label>
+          <label><span data-i18n="phone"></span><input id="phone" inputmode="decimal" autocomplete="off" spellcheck="false"></label>
+        </div>
+        <div class="row">
+          <button id="import" data-i18n="import"></button>
+          <button id="check" data-i18n="check" disabled></button>
+        </div>
+        <details id="developer">
+          <summary data-i18n="developer"></summary>
+          <p data-i18n="googleHelp"></p>
+          <div class="grid">
+            <div>
+              <label for="desktop" data-i18n="desktop"></label>
+              <div class="file">
+                <input id="desktop" spellcheck="false" autocomplete="off">
+                <button id="browse" data-i18n="browse"></button>
+              </div>
+            </div>
+          </div>
+        </details>
+      </details>
+    </fieldset>
+    <p id="tray" class="hint"></p>
+  </main>
+  <footer>
+    <div id="message" role="status" aria-live="polite"></div>
+    <div class="actions">
+      <button id="quit" class="link" data-i18n="quit"></button>
+      <button id="cancelEdit" hidden data-i18n="cancel"></button>
+      <button id="applyGames" class="primary" hidden data-i18n="applyGames"></button>
+      <button id="save" data-i18n="save" disabled></button>
+      <button id="start" class="primary" data-i18n="start" disabled></button>
+      <button id="stop" class="primary" data-i18n="stop" hidden></button>
+    </div>
+  </footer>
+  <dialog id="endSession" aria-labelledby="confirmText">
+    <p id="confirmText" data-i18n="confirm"></p>
+    <form method="dialog" class="actions">
+      <button value="cancel" data-i18n="cancel" autofocus></button>
+      <button value="end" data-i18n="disconnect"></button>
+    </form>
+  </dialog>
+  <template id="game">
+    <li>
+      <label><span data-i18n="profile"></span><select class="profile"></select></label>
+      <div class="location"><strong></strong><span></span></div>
+      <button class="remove link" data-i18n="remove"></button>
+    </li>
+  </template>
+</body>
+</html>

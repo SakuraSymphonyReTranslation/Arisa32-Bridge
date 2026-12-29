@@ -1,0 +1,8 @@
+{
+  "pc": null,
+  "phone": null,
+  "games": [
+    { "profile": "dcsv", "executable": "DCSV.EXE", "name": "D.C. Summer Vacation", "data": "E:/Games/DCSV/AdvData" },
+    { "profile": "dc2ty", "executable": "DC2TY.exe", "name": "D.C. II To You", "data": "E:/Games/DC2TY/AdvData" }
+  ]
+}

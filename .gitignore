@@ -1,0 +1,17 @@
+/target/
+/dist/
+/desktop-ui/src-tauri/target/
+/desktop-ui/src-tauri/gen/
+/desktop-ui/node_modules/
+bridge.json
+bridge-google.json
+client_secret*.json
+oauth*.json
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
