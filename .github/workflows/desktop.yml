@@ -99,7 +99,7 @@ jobs:
             $binary = @(Get-ChildItem -File -Path "$release/bundle/macos/*.app/Contents/MacOS/*")
             if ($binary.Count -ne 1) { throw 'Expected one macOS executable' }
             $arch = if ($env:TAURI_BUILD_TARGET) { 'arm64' } else { 'x86_64' }
-            lipo -verify_arch $arch $binary[0].FullName
+            lipo $binary[0].FullName -verify_arch $arch
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
           $patterns = switch ($env:RUNNER_OS) {
