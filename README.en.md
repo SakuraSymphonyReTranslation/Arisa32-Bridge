@@ -2,7 +2,7 @@
 
 [Bahasa Indonesia](README.md) | **English**
 
-Short on phone storage? **Arisa32 Bridge** lets [Arisa32 for Android](https://github.com/SakuraSymphonyReTranslation/arisa32/blob/main/README.en.md) read game files from your computer over your home network. Your phone runs the game without copying the entire folder first.
+**Arisa32 Bridge** connects the games on your computer to [Arisa32 for Android](https://github.com/SakuraSymphonyReTranslation/arisa32/blob/main/README.en.md). The files stay on your PC while your phone runs the game over your home network. You can play without copying the entire game folder to your phone.
 
 **Bridge requires Arisa32 on your phone.** If your games are already on the phone, Arisa32 works on its own.
 
@@ -12,6 +12,7 @@ Short on phone storage? **Arisa32 Bridge** lets [Arisa32 for Android](https://gi
 
 - [Download Bridge](#download-bridge)
 - [Connect your phone](#connect-your-phone)
+- [Themes and updates](#themes-and-updates)
 - [Supported games](#supported-games)
 - [Common questions](#common-questions)
 - [For developers](#for-developers)
@@ -37,9 +38,23 @@ Windows and macOS may warn you because the packages lack a publisher signature. 
 3. Select **Sign in with Google**. Use the same account you chose in Cloud Save.
 4. On your phone, choose **Add game → Play from PC → Scan QR**. Once connected, open a game marked **Remote Play**.
 
-![Example Bridge setup with D.C. II Plus Communication and Ethernet selected](docs/pictures/setup-en.png)
+<img src="docs/pictures/setup-en.png" width="1000" height="760" alt="Current Bridge interface in the light theme, showing a D.C. II profile and Ethernet">
+
+The screenshots use sample data without personal accounts or pairing codes.
 
 Keep your computer awake and Bridge running. You can minimize its window. Return to the library to switch games without scanning again while the phone stays connected.
+
+Open **Manage games** to add or remove titles. A game being prepared or played on your phone stays locked in the list until you close it on the phone. Removing another title keeps its game files and saves.
+
+## Themes and updates
+
+Choose **System**, **Light**, or **Dark** from the **Theme** menu. Bridge remembers your choice.
+
+Open **App updates** to check for newer versions. You can disable automatic checks and still use **Check now**. Bridge asks for approval before downloading and installing an update. Save your game on the phone and stop the connection before installing.
+
+<img src="docs/pictures/updates-en.png" width="1000" height="980" alt="Bridge in the dark theme with the app update settings open and automatic checks off">
+
+Older builds need one manual installation to gain this feature. The replacement v0.1.0 build keeps the same version number, so the updater will offer an update when a higher version becomes available. Read the [update guide](docs/guide.en.md#update-bridge).
 
 ## Supported games
 

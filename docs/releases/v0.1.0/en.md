@@ -2,30 +2,44 @@
 
 # Arisa32 Bridge v0.1.0
 
-Have games on your computer but little space on your phone? Bridge lets [Arisa32 for Android](https://github.com/SakuraSymphonyReTranslation/arisa32/releases/tag/v0.8.9) read game files over your home network. Your phone runs the game without copying the entire folder. If the files are already on your phone, Arisa32 works on its own.
+Bridge connects the games on your computer to [Arisa32 for Android](https://github.com/SakuraSymphonyReTranslation/arisa32/releases/latest) over your home network. The files stay on the PC while your phone runs the game. Bridge requires Arisa32 on your phone. Arisa32 also works on its own with games stored on the phone.
 
 ## Download for your computer
 
-Choose one file for your operating system and processor. On Windows x64, choose **EXE** if you’re unsure.
+Choose one installer for your computer. On Windows x64, choose **EXE** if you are unsure.
 
-| Computer | Download |
+| File | Purpose |
 | --- | --- |
-| Windows x64 | [EXE](https://github.com/SakuraSymphonyReTranslation/Arisa32-Bridge/releases/download/v0.1.0/Arisa32-Bridge_0.1.0_x64-setup.exe) or [MSI](https://github.com/SakuraSymphonyReTranslation/Arisa32-Bridge/releases/download/v0.1.0/Arisa32-Bridge_0.1.0_x64_en-US.msi) |
-| Mac with Apple silicon | [Apple silicon DMG](https://github.com/SakuraSymphonyReTranslation/Arisa32-Bridge/releases/download/v0.1.0/Arisa32-Bridge_0.1.0_aarch64.dmg) |
-| Mac with an Intel processor | [Intel DMG](https://github.com/SakuraSymphonyReTranslation/Arisa32-Bridge/releases/download/v0.1.0/Arisa32-Bridge_0.1.0_x64.dmg) |
-| Debian or Ubuntu x64 | [DEB](https://github.com/SakuraSymphonyReTranslation/Arisa32-Bridge/releases/download/v0.1.0/Arisa32-Bridge_0.1.0_amd64.deb) |
-| Fedora and other RPM distributions on x64 | [RPM](https://github.com/SakuraSymphonyReTranslation/Arisa32-Bridge/releases/download/v0.1.0/Arisa32-Bridge-0.1.0-1.x86_64.rpm) |
-| Arch Linux and other x64 distributions | [AppImage](https://github.com/SakuraSymphonyReTranslation/Arisa32-Bridge/releases/download/v0.1.0/Arisa32-Bridge_0.1.0_amd64.AppImage) |
+| [Windows EXE installer](https://github.com/SakuraSymphonyReTranslation/Arisa32-Bridge/releases/download/v0.1.0/Arisa32-Bridge_0.1.0_x64-setup.exe) | Install on Windows x64. |
+| [Windows MSI installer](https://github.com/SakuraSymphonyReTranslation/Arisa32-Bridge/releases/download/v0.1.0/Arisa32-Bridge_0.1.0_x64_en-US.msi) | Another installer for Windows x64. You only need one. |
+| [Mac Apple Silicon DMG](https://github.com/SakuraSymphonyReTranslation/Arisa32-Bridge/releases/download/v0.1.0/Arisa32-Bridge_0.1.0_aarch64.dmg) | Macs with an Apple M1 or newer chip. |
+| [Mac Intel DMG](https://github.com/SakuraSymphonyReTranslation/Arisa32-Bridge/releases/download/v0.1.0/Arisa32-Bridge_0.1.0_x64.dmg) | Macs with an Intel processor. |
+| [Linux DEB](https://github.com/SakuraSymphonyReTranslation/Arisa32-Bridge/releases/download/v0.1.0/Arisa32-Bridge_0.1.0_amd64.deb) | Debian or Ubuntu x64. |
+| [Linux RPM](https://github.com/SakuraSymphonyReTranslation/Arisa32-Bridge/releases/download/v0.1.0/Arisa32-Bridge-0.1.0-1.x86_64.rpm) | Fedora and other RPM-based x64 distributions. |
+| [Linux AppImage](https://github.com/SakuraSymphonyReTranslation/Arisa32-Bridge/releases/download/v0.1.0/Arisa32-Bridge_0.1.0_amd64.AppImage) | An option for Arch Linux and other x64 distributions with compatible libraries. |
+| [SHA256SUMS.txt](https://github.com/SakuraSymphonyReTranslation/Arisa32-Bridge/releases/download/v0.1.0/SHA256SUMS.txt) | SHA-256 checksums for all assets, including updater packages and signatures. |
 
-[SHA256SUMS.txt](https://github.com/SakuraSymphonyReTranslation/Arisa32-Bridge/releases/download/v0.1.0/SHA256SUMS.txt) lists the SHA-256 checksums for all seven files. The Windows and macOS packages are unsigned. Linux compatibility depends on your distribution’s system libraries and AppImage support.
+Windows and macOS may show warnings because the packages lack Authenticode or Apple notarization. Updater packages carry a separate signature that Bridge checks before installation. Linux compatibility depends on your distribution's system libraries and AppImage support.
 
-## Start playing
+## What changed
 
-1. Connect your computer and phone to the same home network. Your computer can use Ethernet while your phone uses Wi-Fi.
-2. In Bridge, choose **Add game**, select the main `.exe` next to the `AdvData` folder and check that the profile matches your edition.
-3. Sign in to **Cloud Save** in Arisa32. In Bridge, select **Sign in with Google** and use the same account.
-4. On your phone, tap **Add game → Play from PC → Scan QR**. You can also enter the four groups of digits. Choose a **Remote Play** game and keep Bridge running.
+- A game being prepared or played on your phone cannot be removed from the list or assigned a different profile. Other games can still be managed without closing Bridge.
+- **System**, **Light**, and **Dark** theme choices are saved on your computer. The app and sign-in result page share the same wordmark.
+- **App updates** can check for new versions automatically. You can turn this off and still use **Check now**. Downloads and installation require your approval and a stopped Bridge connection.
+- The Indonesian and English README and guides now show the current interface, including theme settings, active-game protection and updates.
 
-Use **Manage games** to update the list without closing Bridge. While your phone stays connected, you can switch games without scanning again. Arisa32 keeps Remote Play saves on your phone separately from local saves.
+<img src="../../pictures/manage-en.png" width="1000" height="760" alt="Dark theme with D.C. II locked while in use on the phone, and another game still editable">
+
+The screenshot uses sample data without personal accounts or pairing codes.
+
+## Install the replacement build
+
+This release remains **v0.1.0**. If you have an earlier build, download an installer from the table, close Bridge and install to the same location without deleting your settings. The updater only offers higher versions.
+
+To start playing, sign in to **Cloud Save** in Arisa32, add your games to Bridge and sign in with the same Google account. On your phone, select **Add game → Play from PC → Scan QR** or enter the four groups of digits. Your PC can use Ethernet while your phone uses Wi-Fi on the same home network.
 
 [Illustrated guide](https://github.com/SakuraSymphonyReTranslation/Arisa32-Bridge/blob/v0.1.0/docs/guide.en.md) · [Supported games](https://github.com/SakuraSymphonyReTranslation/Arisa32-Bridge/blob/v0.1.0/README.en.md#supported-games)
+
+## Build checks
+
+Builds and tests passed in CI for Windows x64, Linux x64, macOS Intel and macOS Apple Silicon. Checksums and all seven updater signatures were verified. The Apple Silicon build was cross-compiled on an Intel runner and has not been run on Apple Silicon hardware. Updater installation and individual Linux distributions have not been tested directly. This Bridge release replacement does not change the Arisa32 APK.

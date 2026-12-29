@@ -2,7 +2,7 @@
 
 **Bahasa Indonesia** | [English](README.en.md)
 
-Game Anda masih di PC dan ruang di HP terbatas? Dengan **Arisa32 Bridge**, [Arisa32 di Android](https://github.com/SakuraSymphonyReTranslation/arisa32) bisa membaca berkas game dari PC lewat jaringan rumah. Game berjalan di HP tanpa perlu menyalin seluruh folder ke sana.
+**Arisa32 Bridge** menghubungkan koleksi game di komputer Anda dengan [Arisa32 di Android](https://github.com/SakuraSymphonyReTranslation/arisa32). Berkas tetap di PC, sementara game berjalan di HP melalui jaringan rumah. Anda tidak perlu menyalin seluruh folder game ke HP.
 
 **Bridge membutuhkan Arisa32 di HP.** Kalau game sudah ada di HP, cukup pakai Arisa32.
 
@@ -12,6 +12,7 @@ Game Anda masih di PC dan ruang di HP terbatas? Dengan **Arisa32 Bridge**, [Aris
 
 - [Unduh Bridge](#unduh-bridge)
 - [Hubungkan HP](#hubungkan-hp)
+- [Tema dan pembaruan](#tema-dan-pembaruan)
 - [Game yang bisa dibagikan](#game-yang-bisa-dibagikan)
 - [Pertanyaan umum](#pertanyaan-umum)
 - [Untuk pengembang](#untuk-pengembang)
@@ -37,9 +38,23 @@ Windows dan macOS bisa memberi peringatan karena paket belum ditandatangani pene
 3. Pilih **Masuk dengan Google**. Gunakan akun yang sama dengan Cloud Save di HP.
 4. Di HP, buka **Tambah game → Main dari PC → Pindai QR**. Setelah terhubung, pilih game berlabel **Remote Play**.
 
-![Contoh layar Bridge dengan D.C. II Plus Communication dan jaringan Ethernet](docs/pictures/setup-id.png)
+<img src="docs/pictures/setup-id.png" width="1000" height="760" alt="Tampilan terbaru Bridge dalam tema terang, dengan profil D.C. II dan jaringan Ethernet">
+
+Gambar memakai data contoh, tanpa akun atau kode koneksi pribadi.
 
 Biarkan PC menyala dan Bridge berjalan. Jendelanya boleh dikecilkan. Setelah keluar dari game, Anda bisa membuka game lain tanpa memindai QR lagi selama HP masih terhubung.
+
+Untuk menambah atau menghapus judul, buka **Kelola game**. Game yang sedang disiapkan atau dimainkan di HP tetap terkunci dalam daftar sampai Anda menutupnya di HP. Menghapus judul lain dari daftar tetap menyisakan berkas game dan simpanannya.
+
+## Tema dan pembaruan
+
+Pilih **Sistem**, **Terang**, atau **Gelap** dari menu **Tema**. Bridge mengingat pilihan Anda.
+
+Buka **Pembaruan aplikasi** untuk memeriksa versi baru. Pemeriksaan otomatis bisa dimatikan, dan tombol **Periksa sekarang** tetap tersedia. Bridge meminta persetujuan sebelum mengunduh dan memasang pembaruan. Simpan permainan di HP lalu hentikan koneksi sebelum memasangnya.
+
+<img src="docs/pictures/updates-id.png" width="1000" height="980" alt="Tema gelap dan menu pembaruan Bridge dengan pemeriksaan otomatis dimatikan">
+
+Build lama perlu dipasang ulang secara manual satu kali untuk memperoleh fitur ini. Penggantian build v0.1.0 tetap memakai nomor versi yang sama, sehingga updater baru akan menawarkan pembaruan ketika versi lebih tinggi tersedia. Baca [panduan pembaruan](docs/guide.md#perbarui-bridge).
 
 ## Game yang bisa dibagikan
 

@@ -4,6 +4,8 @@
 
 Pasang [Arisa32 untuk Android](https://github.com/SakuraSymphonyReTranslation/arisa32) di HP dan Bridge di komputer tempat Anda menyimpan game. Kalau Anda hanya mau membuka game yang sudah ada di HP, ikuti [panduan Arisa32](https://github.com/SakuraSymphonyReTranslation/arisa32#mulai-bermain).
 
+Gambar memperlihatkan antarmuka build terbaru dengan data contoh. Tidak ada akun, QR, atau kode koneksi pribadi di dalamnya.
+
 ## Daftar isi
 
 1. [Pasang Bridge](#pasang-bridge)
@@ -36,7 +38,7 @@ DC2PC/
     └── MES/
 ```
 
-![Contoh memilih profil dan berkas utama D.C. II di PC](pictures/setup-id.png)
+<img src="pictures/setup-id.png" width="1000" height="760" alt="Contoh memilih profil dan berkas utama D.C. II di PC">
 
 Cocokkan **Profil game** dengan [edisi yang Anda miliki](../README.md#game-yang-bisa-dibagikan). Jika memilih `DST.exe`, pastikan edisi Steam yang dipilih benar. Ulangi untuk game lain. Folder `id_Data` hanya diperlukan jika memakai patch Indonesia.
 
@@ -47,13 +49,15 @@ Cocokkan **Profil game** dengan [edisi yang Anda miliki](../README.md#game-yang-
 3. Di Arisa32, ketuk **Tambah game** atau **Pilih Folder Game** jika pustaka masih kosong. Pilih **Main dari PC → Pindai QR**. Arahkan kamera ke QR di PC Anda. Jika kamera tidak tersedia, pilih **Tampilkan kode** di PC dan **Ketik kode** di HP. Isi empat kotak, masing-masing empat angka.
 4. Setelah muncul **HP terhubung**, buka **Daftar Game** di HP. Pilih kartu **Remote Play**. Tunggu pemeriksaan berkas dan folder selesai.
 
-![Contoh status HP terhubung dengan tombol Kelola game dan Akhiri koneksi](pictures/connected-id.png)
+<img src="pictures/connected-id.png" width="1000" height="760" alt="Contoh status HP terhubung dengan tombol Kelola game dan Akhiri koneksi">
 
 Jaga kerahasiaan QR dan kode. Gunakan **Kode baru** jika waktu habis. Biarkan PC menyala selama bermain. Jangan menjalankan game yang sama di PC atau mengubah foldernya. Di Linux dan macOS, aplikasi lain bisa mengabaikan penguncian berkas.
 
 **Ingin mengganti daftar?** Pilih **Kelola game** di Bridge, tambahkan atau hapus beberapa judul, lalu klik **Terapkan perubahan**. Tunggu beberapa detik di pustaka HP. Jika Anda sedang bermain, perubahan terlihat setelah kembali ke pustaka. Menghapus judul dari daftar tetap menyisakan berkas game di PC dan simpanan di HP.
 
 Game yang sedang disiapkan atau dimainkan di HP tidak bisa dihapus dari daftar atau diubah profilnya. Tutup game di HP sampai kembali ke pustaka untuk membuka kuncinya. Anda tetap bisa mengelola game lain tanpa memutus koneksi.
+
+<img src="pictures/manage-id.png" width="1000" height="760" alt="Contoh tema gelap saat D.C. II sedang dipakai di HP, dengan profil dan tombol hapus terkunci sementara game lain bisa dikelola">
 
 ## Pilih bahasa game
 
@@ -67,7 +71,7 @@ Klik **Kelola game → Terapkan perubahan** di Bridge agar daftar bahasa diperik
 
 **Save** dan **Quick Save** menulis ke HP. Simpanan Remote Play terpisah dari game lokal dan simpanan PC. Untuk membuat cadangan, pilih **Kelola → Simpanan Remote Play → Ekspor ZIP**. Gunakan **Pulihkan ZIP** untuk memuat cadangan.
 
-Simpan sebelum memilih **Akhiri koneksi**. Jika koneksi terputus, kartu Remote Play hilang sementara. Hubungkan lagi dengan akun, game, dan bahasa yang sama, lalu muat simpanan terakhir yang selesai ditulis. Progres yang belum tersimpan bisa hilang.
+Simpan sebelum memilih **Akhiri koneksi**. Jika koneksi terputus, kartu Remote Play hilang sementara. Hubungkan lagi dengan akun dan game yang sama, lalu muat simpanan terakhir yang selesai ditulis. Progres yang belum tersimpan bisa hilang.
 
 ## Periksa koneksi
 
@@ -88,8 +92,10 @@ Buka **Pembaruan aplikasi** di jendela Bridge. Secara bawaan, Bridge memeriksa v
 - Gunakan **Periksa sekarang** kapan saja untuk pemeriksaan manual, termasuk saat pemeriksaan otomatis mati.
 - Jika tersedia versi lebih baru, simpan permainan dan kembali ke pustaka HP. Hentikan koneksi Bridge, lalu pilih **Unduh dan pasang** dan setujui konfirmasinya.
 
+<img src="pictures/updates-id.png" width="1000" height="980" alt="Menu Pembaruan aplikasi dalam tema gelap, dengan pemeriksaan otomatis mati dan tombol Periksa sekarang tetap tersedia">
+
 Bridge menampilkan kemajuan unduhan dan memeriksa tanda tangan paket sebelum memasangnya. Aplikasi dibuka ulang setelah pemasangan. Game di PC dan simpanan di HP tetap di lokasinya. Jika unduhan terputus atau verifikasi gagal, paket tidak dipasang. Periksa lagi untuk mengulang.
 
 Pembaruan disiapkan untuk installer EXE/MSI di Windows, aplikasi Mac Intel/Apple Silicon, serta AppImage/DEB/RPM di Linux. Sistem mungkin meminta izin administrator, terutama untuk paket sistem Linux. Pasang Bridge lewat installer agar lokasi pemasangannya dikelola oleh sistem.
 
-Build lama yang belum mempunyai menu ini perlu diperbarui manual satu kali. Jika tertulis paket pembaruan belum diterbitkan, gunakan build yang tersedia atau tunggu rilis berikutnya. Pemeriksaan otomatis hanya menawarkan versi yang lebih baru.
+Build lama yang belum mempunyai menu ini perlu diperbarui manual satu kali. Unduh installer terbaru, tutup Bridge, lalu pasang di lokasi yang sama tanpa menghapus pengaturannya. Build pengganti ini tetap v0.1.0. Pemeriksaan otomatis hanya menawarkan versi yang lebih tinggi.
