@@ -52,6 +52,7 @@ async function main() {
             case 'set_automatic_updates':
               if (test.failUpdateSettings) throw 'update settings not saved';
               test.update.automatic = args.automatic;
+              if (test.update.phase === 'settings_error') test.update.phase = 'idle';
               localStorage.setItem('test-auto', args.automatic ? 'on' : 'off'); return;
             case 'check_update':
               test.update.phase = test.nextUpdate || 'available';
@@ -229,8 +230,10 @@ async function main() {
     await page.waitForFunction(() => document.getElementById('updateStatus').classList.contains('error'));
     assert.equal(await page.locator('#automaticUpdates').isChecked(), false);
     await page.evaluate(() => {test.failUpdateSettings = false;});
+    await page.evaluate(() => {test.update.phase = 'settings_error'; test.listeners['update-changed']({payload: structuredClone(test.update)});});
     await page.locator('#automaticUpdates').check();
     await page.waitForFunction(() => test.update.automatic);
+    assert.equal(await page.locator('#updateStatus').evaluate(element => element.classList.contains('error')), false);
     await page.evaluate(() => {test.nextUpdate = 'available';});
     await page.locator('#checkUpdate').click();
     await page.locator('#installUpdate').waitFor({state: 'visible'});

@@ -114,6 +114,9 @@ pub fn set_automatic_updates(app: AppHandle, automatic: bool) -> Result<(), Stri
         .map_err(|_| "update settings not saved")?;
     save_at(&directory, Preferences { automatic })?;
     state.snapshot.automatic = automatic;
+    if state.snapshot.phase == "settings_error" {
+        state.snapshot.phase = "idle".into();
+    }
     drop(state);
     publish(&app);
     Ok(())
