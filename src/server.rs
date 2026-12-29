@@ -72,6 +72,8 @@ pub enum Connection {
     Connected {
         game: Option<usize>,
         title: Option<String>,
+        in_use: Option<crate::Game>,
+        preparing: bool,
     },
     Ended,
 }
@@ -111,33 +113,20 @@ impl Pairing {
             .try_lock()
             .map_err(|_| anyhow::anyhow!("library busy"))?;
         let (changed, previous, active) = {
-            let login = self.login.lock().unwrap();
+            let mut login = self.login.lock().unwrap();
+            login.expire();
             let changed = !config
                 .games
                 .iter()
                 .eq(login.games.iter().map(|g| &g.registration));
-            let active = login
-                .session
-                .as_ref()
-                .and_then(|s| s.borrowed.as_ref())
-                .map(|game| game.catalog.clone());
+            let active = login.protected_catalog().cloned();
+            login.ensure_game_kept(&config.games)?;
             (changed, login.games.clone(), active)
         };
         // Apply also rescans installed packs. Never reopen a game that is on loan.
         let games = crate::reindex(config.games.clone(), &previous, active.as_ref())?;
-        if changed {
-            save()?;
-        }
-        let refresh = changed
-            || games.iter().zip(&previous).any(|(new, old)| {
-                !Arc::ptr_eq(new, old) && (new.files != old.files || new.patches != old.patches)
-            });
         let mut login = self.login.lock().unwrap();
-        login.games = games;
-        if refresh {
-            login.revision += 1;
-        }
-        Ok(())
+        login.apply_games(games, &previous, changed, save)
     }
     pub(crate) fn accepts(&self, ip: IpAddr) -> bool {
         let IpAddr::V4(phone) = ip else { return false };
@@ -158,9 +147,21 @@ impl Pairing {
         let mut login = self.login.lock().unwrap();
         login.expire();
         if let Some(session) = &login.session {
+            let game = session
+                .borrowed
+                .as_ref()
+                .map(|b| (b.game, &b.catalog))
+                .or_else(|| {
+                    session
+                        .preparing
+                        .as_ref()
+                        .map(|(id, catalog)| (*id, catalog))
+                });
             return Connection::Connected {
-                game: session.borrowed.as_ref().map(|b| b.game),
-                title: session.borrowed.as_ref().map(|b| b.catalog.name.clone()),
+                game: game.map(|(id, _)| id),
+                title: game.map(|(_, catalog)| catalog.name.clone()),
+                in_use: game.map(|(_, catalog)| catalog.registration.clone()),
+                preparing: session.preparing.is_some(),
             };
         }
         if login.pending.is_some() {
@@ -203,6 +204,7 @@ struct Borrowed {
 struct Session {
     phone: IpAddr,
     borrowed: Option<Borrowed>,
+    preparing: Option<(usize, Arc<Catalog>)>,
     progress: Option<CheckProgress>,
     generation: u64,
     initial_revision: u64,
@@ -225,6 +227,54 @@ struct Login {
     session: Option<Session>,
 }
 impl Login {
+    fn protected_catalog(&self) -> Option<&Arc<Catalog>> {
+        let session = self.session.as_ref()?;
+        session
+            .borrowed
+            .as_ref()
+            .map(|borrowed| &borrowed.catalog)
+            .or_else(|| session.preparing.as_ref().map(|(_, catalog)| catalog))
+    }
+
+    fn ensure_game_kept(&self, games: &[crate::Game]) -> anyhow::Result<()> {
+        anyhow::ensure!(
+            self.protected_catalog()
+                .is_none_or(|active| games.contains(&active.registration)),
+            "game in use"
+        );
+        Ok(())
+    }
+
+    fn apply_games(
+        &mut self,
+        mut games: Vec<Arc<Catalog>>,
+        previous: &[Arc<Catalog>],
+        changed: bool,
+        save: impl FnOnce() -> std::io::Result<()>,
+    ) -> anyhow::Result<()> {
+        self.expire();
+        // A phone can start a game while the other installations are being scanned.
+        if let Some(active) = self.protected_catalog() {
+            let game = games
+                .iter_mut()
+                .find(|game| game.registration == active.registration)
+                .ok_or_else(|| anyhow::anyhow!("game in use"))?;
+            *game = active.clone();
+        }
+        let refresh = changed
+            || games.iter().zip(previous).any(|(new, old)| {
+                !Arc::ptr_eq(new, old) && (new.files != old.files || new.patches != old.patches)
+            });
+        if changed {
+            save()?;
+        }
+        self.games = games;
+        if refresh {
+            self.revision += 1;
+        }
+        Ok(())
+    }
+
     fn library(&self, owner: &str) -> Value {
         let games: Vec<_> = self
             .games
@@ -370,6 +420,7 @@ async fn pair(
     login.session = Some(Session {
         phone: addr.ip(),
         borrowed: None,
+        preparing: None,
         progress: None,
         generation: 0,
         initial_revision: login.revision,
@@ -409,6 +460,24 @@ fn progress_reply(progress: Option<CheckProgress>) -> Response {
     response
 }
 
+struct Preparation {
+    login: Arc<Mutex<Login>>,
+    headers: HeaderMap,
+    generation: u64,
+}
+
+impl Drop for Preparation {
+    fn drop(&mut self) {
+        let mut login = self.login.lock().unwrap();
+        if let Ok(session) = login.require(&self.headers) {
+            if session.generation == self.generation {
+                session.preparing = None;
+                session.progress = None;
+            }
+        }
+    }
+}
+
 async fn borrow(
     State(app): State<App>,
     headers: HeaderMap,
@@ -434,26 +503,32 @@ async fn borrow(
         if selected != revision {
             return Err(StatusCode::PRECONDITION_FAILED);
         }
-        if session.borrowed.is_some() {
+        if session.borrowed.is_some() || session.preparing.is_some() {
             return Err(StatusCode::CONFLICT);
         }
         session.progress = None;
-        (
-            session.generation,
-            login
-                .games
-                .get(game)
-                .cloned()
-                .ok_or(StatusCode::NOT_FOUND)?,
-        )
+        session.generation += 1;
+        let generation = session.generation;
+        let catalog = login
+            .games
+            .get(game)
+            .cloned()
+            .ok_or(StatusCode::NOT_FOUND)?;
+        login.session.as_mut().unwrap().preparing = Some((game, catalog.clone()));
+        (generation, catalog)
+    };
+    let preparation = Preparation {
+        login: app.login.clone(),
+        headers: headers.clone(),
+        generation,
     };
     let ctx = app.clone();
     let selected = catalog.clone();
     let (cancel, keep_alive) = tokio::sync::oneshot::channel::<()>();
     let request = headers.clone();
-    let locks = tokio::task::spawn_blocking(move || {
+    let (locks, _preparation) = tokio::task::spawn_blocking(move || {
         let _permit = permit;
-        Lease::acquire_while(&selected, |progress| {
+        let locks = Lease::acquire_while(&selected, |progress| {
             if cancel.is_closed() {
                 return false;
             }
@@ -466,7 +541,8 @@ async fn borrow(
             }
             session.progress = Some(progress);
             true
-        })
+        });
+        (locks, preparation)
     })
     .await
     .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
@@ -491,6 +567,7 @@ async fn borrow(
         catalog,
         locks: Arc::new(locks),
     });
+    session.preparing = None;
     Ok(progress_reply(progress))
 }
 async fn heartbeat(State(app): State<App>, headers: HeaderMap) -> Result<Response, Error> {
@@ -511,6 +588,7 @@ async fn return_game(State(app): State<App>, headers: HeaderMap) -> Result<&'sta
         // A cancelled preparation must not install its lease after the phone returns to the library.
         session.generation += 1;
         session.progress = None;
+        session.preparing = None;
         session.borrowed.take()
     };
     if let Some(game) = held {

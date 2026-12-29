@@ -6,6 +6,10 @@ try {
         $env:CARGO_TARGET_DIR = Join-Path $env:TEMP 'arisa32-desktop'
     }
     $options = @('build', '--ci', '--bundles', $Bundles, '--', '--locked')
+    if (-not $env:TAURI_SIGNING_PRIVATE_KEY) {
+        $options = @('build', '--ci', '--bundles', $Bundles, '--config', '{"bundle":{"createUpdaterArtifacts":false}}', '--', '--locked')
+        Write-Host 'No updater signing key supplied. Building installers without updater signatures.'
+    }
     if ($TauriCli) {
         & $TauriCli @options
     } elseif (Get-Command cargo-tauri -ErrorAction SilentlyContinue) {

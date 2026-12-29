@@ -314,6 +314,7 @@ async fn idle_library_disconnect_and_timeout() {
         pairing.login.lock().unwrap().session = Some(Session {
             phone: PHONE.parse().unwrap(),
             borrowed: None,
+            preparing: None,
             progress: None,
             generation: 0,
             initial_revision: 1,
@@ -362,6 +363,7 @@ async fn applying_the_same_list_refreshes_patches_without_another_pairing() {
     pairing.login.lock().unwrap().session = Some(Session {
         phone: PHONE.parse().unwrap(),
         borrowed: None,
+        preparing: None,
         progress: None,
         generation: 0,
         initial_revision: 1,
@@ -388,6 +390,210 @@ async fn applying_the_same_list_refreshes_patches_without_another_pairing() {
     }
 }
 
+fn session_without_game() -> Session {
+    Session {
+        phone: PHONE.parse().unwrap(),
+        borrowed: None,
+        preparing: None,
+        progress: None,
+        generation: 1,
+        initial_revision: 1,
+        token: random(),
+        last: Instant::now(),
+        started: Instant::now(),
+    }
+}
+
+#[test]
+fn game_preparation_protects_the_registration_until_it_finishes() {
+    let (_temp, catalog) = crate::tests::fixture();
+    let catalog = Arc::new(catalog);
+    let pairing = example();
+    let mut session = session_without_game();
+    session.preparing = Some((0, catalog.clone()));
+    let config = crate::Config {
+        games: vec![catalog.registration.clone()],
+        pc: None,
+        phone: None,
+        desktop_json: Default::default(),
+        web_client: String::new(),
+    };
+    {
+        let mut login = pairing.login.lock().unwrap();
+        login.games = vec![catalog.clone()];
+        login.session = Some(session);
+        login.revision = 1;
+    }
+    assert!(matches!(
+        pairing.status(),
+        Connection::Connected {
+            preparing: true,
+            in_use: Some(_),
+            ..
+        }
+    ));
+    pairing
+        .update_games(&config, || panic!("unchanged"))
+        .unwrap();
+    let mut removed = crate::Config {
+        games: vec![],
+        ..config
+    };
+    assert!(
+        pairing
+            .update_games(&removed, || panic!("removed during preparation"))
+            .is_err()
+    );
+    let mut changed = catalog.registration.clone();
+    changed.profile = "dcws".into();
+    removed.games = vec![changed];
+    assert!(
+        pairing
+            .update_games(&removed, || panic!("profile changed during preparation"))
+            .is_err()
+    );
+    let mut headers = HeaderMap::new();
+    {
+        let login = pairing.login.lock().unwrap();
+        assert_eq!(login.revision, 1);
+        assert!(Arc::ptr_eq(&login.games[0], &catalog));
+        headers.insert(
+            header::AUTHORIZATION,
+            format!("Bearer {}", login.session.as_ref().unwrap().token)
+                .parse()
+                .unwrap(),
+        );
+    }
+    drop(Preparation {
+        login: pairing.login.clone(),
+        headers,
+        generation: 1,
+    });
+    assert!(matches!(
+        pairing.status(),
+        Connection::Connected {
+            game: None,
+            preparing: false,
+            in_use: None,
+            ..
+        }
+    ));
+    removed.games.clear();
+    pairing.update_games(&removed, || Ok(())).unwrap();
+    assert!(pairing.login.lock().unwrap().games.is_empty());
+}
+
+#[test]
+fn game_started_after_scanning_is_checked_before_saving() {
+    let (_temp, catalog) = crate::tests::fixture();
+    let catalog = Arc::new(catalog);
+    let mut login = Login {
+        games: vec![catalog.clone()],
+        revision: 1,
+        ..Login::default()
+    };
+    let previous = login.games.clone();
+    let prepared_without_game = crate::reindex(vec![], &previous, None).unwrap();
+    let prepared_with_game =
+        crate::reindex(vec![catalog.registration.clone()], &previous, None).unwrap();
+    let mut session = session_without_game();
+    session.preparing = Some((0, catalog.clone()));
+    login.session = Some(session);
+    assert_eq!(
+        login
+            .apply_games(prepared_without_game, &previous, true, || panic!(
+                "active game removed"
+            ))
+            .unwrap_err()
+            .to_string(),
+        "game in use"
+    );
+    assert_eq!(login.revision, 1);
+    login
+        .apply_games(prepared_with_game, &previous, false, || panic!("unchanged"))
+        .unwrap();
+    assert!(Arc::ptr_eq(&login.games[0], &catalog));
+}
+
+#[test]
+fn cancelled_preparation_cannot_clear_a_newer_game() {
+    let (_temp, catalog) = crate::tests::fixture();
+    let pairing = example();
+    let mut session = session_without_game();
+    session.generation = 2;
+    session.preparing = Some((0, Arc::new(catalog)));
+    let mut headers = HeaderMap::new();
+    headers.insert(
+        header::AUTHORIZATION,
+        format!("Bearer {}", session.token).parse().unwrap(),
+    );
+    pairing.login.lock().unwrap().session = Some(session);
+    drop(Preparation {
+        login: pairing.login.clone(),
+        headers: headers.clone(),
+        generation: 1,
+    });
+    assert!(matches!(
+        pairing.status(),
+        Connection::Connected {
+            preparing: true,
+            ..
+        }
+    ));
+    drop(Preparation {
+        login: pairing.login.clone(),
+        headers,
+        generation: 2,
+    });
+    assert!(matches!(
+        pairing.status(),
+        Connection::Connected {
+            preparing: false,
+            ..
+        }
+    ));
+}
+
+#[tokio::test]
+async fn failed_preparation_releases_the_list_entry() {
+    let (temp, catalog) = crate::tests::fixture();
+    let pairing = example();
+    let owner = Owner {
+        subject: "owner".into(),
+        audience: "test".into(),
+        keys: serde_json::from_value(json!({"keys":[]})).unwrap(),
+    };
+    let router = router(pairing.clone(), owner, vec![Arc::new(catalog)]);
+    let session = session_without_game();
+    let token = session.token.clone();
+    pairing.login.lock().unwrap().session = Some(session);
+    std::fs::write(
+        temp.path().join("game/AdvData/MES/main.mes"),
+        b"changed after indexing",
+    )
+    .unwrap();
+    assert_eq!(
+        call(&router, PHONE, "borrow/0", "", &token).await.0,
+        StatusCode::LOCKED
+    );
+    assert!(matches!(
+        pairing.status(),
+        Connection::Connected {
+            in_use: None,
+            preparing: false,
+            ..
+        }
+    ));
+    let config = crate::Config {
+        games: vec![],
+        pc: None,
+        phone: None,
+        desktop_json: Default::default(),
+        web_client: String::new(),
+    };
+    pairing.update_games(&config, || Ok(())).unwrap();
+}
+
 #[tokio::test]
 async fn live_list_keeps_the_original_lease_and_rejects_stale_selections() {
     let (temp, game) = crate::tests::fixture();
@@ -411,6 +617,7 @@ async fn live_list_keeps_the_original_lease_and_rejects_stale_selections() {
     pairing.login.lock().unwrap().session = Some(Session {
         phone: PHONE.parse().unwrap(),
         borrowed: None,
+        preparing: None,
         progress: None,
         generation: 0,
         initial_revision: 1,
@@ -459,12 +666,31 @@ async fn live_list_keeps_the_original_lease_and_rejects_stale_selections() {
     assert_eq!(pairing.login.lock().unwrap().revision, 1);
     pairing.update_games(&config, || Ok(())).unwrap();
     assert_eq!(pairing.login.lock().unwrap().games.len(), 2);
-    config.games = vec![second];
+    config.games = vec![second.clone()];
+    assert_eq!(
+        pairing
+            .update_games(&config, || panic!("active game removal saved"))
+            .unwrap_err()
+            .to_string(),
+        "game in use"
+    );
+    config
+        .games
+        .push(pairing.login.lock().unwrap().games[0].registration.clone());
     pairing.update_games(&config, || Ok(())).unwrap();
     let json: Value =
         serde_json::from_slice(&call(&router, PHONE, "games", "", &token).await.1).unwrap();
     assert_eq!(json["revision"], 3);
     assert_eq!(json["games"][0]["name"], "Second");
+    assert_eq!(json["games"].as_array().unwrap().len(), 2);
+    let Connection::Connected {
+        in_use: Some(protected),
+        ..
+    } = pairing.status()
+    else {
+        panic!("active registration missing");
+    };
+    assert!(protected == config.games[1]);
     assert!(json.get("token").is_none());
     assert_eq!(call(&router, PHONE, "index/0", "", &token).await.1, before);
     let pulse = router
@@ -507,6 +733,8 @@ async fn live_list_keeps_the_original_lease_and_rejects_stale_selections() {
             .join("game/AdvData/SaveData/private.mes")
             .exists()
     );
+    config.games.pop();
+    pairing.update_games(&config, || Ok(())).unwrap();
     assert_eq!(
         call(&router, PHONE, "borrow/0", "", &token).await.0,
         StatusCode::PRECONDITION_FAILED
@@ -515,7 +743,7 @@ async fn live_list_keeps_the_original_lease_and_rejects_stale_selections() {
         .clone()
         .oneshot(
             request("borrow/0", "POST")
-                .header("x-arisa32-revision", 3)
+                .header("x-arisa32-revision", 4)
                 .body(Body::empty())
                 .unwrap(),
         )
@@ -525,13 +753,33 @@ async fn live_list_keeps_the_original_lease_and_rejects_stale_selections() {
     assert_ne!(call(&router, PHONE, "index/0", "", &token).await.1, before);
 
     let active = config.games.pop().unwrap();
+    assert!(
+        pairing
+            .update_games(&config, || panic!("active game removal saved"))
+            .is_err()
+    );
+    config.games.push(active.clone());
+    pairing
+        .update_games(&config, || panic!("settings unchanged"))
+        .unwrap();
+    {
+        let login = pairing.login.lock().unwrap();
+        assert_eq!(login.revision, 4);
+        let held = login.session.as_ref().unwrap().borrowed.as_ref().unwrap();
+        assert!(Arc::ptr_eq(&held.catalog, &login.games[0]));
+    }
+    assert_eq!(
+        call(&router, PHONE, "return", "", &token).await.0,
+        StatusCode::OK
+    );
+    config.games.clear();
     pairing.update_games(&config, || Ok(())).unwrap();
     let empty: Value =
         serde_json::from_slice(&call(&router, PHONE, "games", "", &token).await.1).unwrap();
-    assert_eq!(empty, json!({"games": [], "revision": 4}));
+    assert_eq!(empty, json!({"games": [], "revision": 5}));
     assert_eq!(
         call(&router, PHONE, "index/0", "", &token).await.0,
-        StatusCode::OK
+        StatusCode::CONFLICT
     );
     config.games.push(active);
     pairing.update_games(&config, || Ok(())).unwrap();
@@ -539,7 +787,6 @@ async fn live_list_keeps_the_original_lease_and_rejects_stale_selections() {
         .update_games(&config, || panic!("no change"))
         .unwrap();
     let login = pairing.login.lock().unwrap();
-    assert_eq!(login.revision, 5);
-    let held = login.session.as_ref().unwrap().borrowed.as_ref().unwrap();
-    assert!(Arc::ptr_eq(&held.catalog, &login.games[0]));
+    assert_eq!(login.revision, 6);
+    assert!(login.session.as_ref().unwrap().borrowed.is_none());
 }

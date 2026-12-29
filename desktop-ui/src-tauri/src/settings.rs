@@ -45,6 +45,11 @@ fn save_at(directory: &Path, config: &Config) -> std::io::Result<()> {
 
 #[tauri::command]
 pub fn save_config(app: AppHandle, config: Config) -> Result<(), String> {
+    let service = app.state::<crate::service::Service>();
+    let controller = service.lock().unwrap();
+    if !controller.can_edit_config() {
+        return Err("Bridge running; use Manage games".into());
+    }
     config.validate_google().map_err(|e| e.to_string())?;
     save_at(&settings_dir(&app)?, &config).map_err(|e| e.to_string())
 }

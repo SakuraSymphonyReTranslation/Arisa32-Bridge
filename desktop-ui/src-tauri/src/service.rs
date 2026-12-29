@@ -18,6 +18,7 @@ pub enum Status {
 #[derive(Default)]
 pub struct Controller {
     status: Status,
+    updating: bool,
     pairing: Option<Pairing>,
     cancel: Option<oneshot::Sender<()>>,
 }
@@ -25,11 +26,34 @@ pub struct Controller {
 pub type Service = Mutex<Controller>;
 
 impl Controller {
+    pub fn can_edit_config(&self) -> bool {
+        !self.updating && matches!(self.status, Status::Stopped | Status::Error(_))
+    }
+
+    pub fn is_updating(&self) -> bool {
+        self.updating
+    }
+
+    pub fn begin_update(&mut self) -> Result<(), String> {
+        if !self.can_edit_config() {
+            return Err("update requires stopped Bridge".into());
+        }
+        self.updating = true;
+        Ok(())
+    }
+
+    pub fn end_update(&mut self) {
+        self.updating = false;
+    }
+
     pub fn active_pairing(&self) -> Result<Pairing, String> {
         self.pairing.clone().ok_or_else(|| "Bridge stopped".into())
     }
 
     fn begin(&mut self) -> Result<oneshot::Receiver<()>, String> {
+        if self.updating {
+            return Err("update in progress".into());
+        }
         if !matches!(self.status, Status::Stopped | Status::Error(_)) {
             return Err("Bridge is already active".into());
         }
@@ -160,9 +184,27 @@ mod tests {
     use super::*;
 
     #[test]
+    fn updating_and_remote_play_cannot_start_together() {
+        let mut service = Controller::default();
+        service.begin_update().unwrap();
+        assert!(service.is_updating());
+        assert!(service.begin_update().is_err());
+        assert!(service.begin().is_err());
+        assert!(!service.can_edit_config());
+        service.end_update();
+        let _cancel = service.begin().unwrap();
+        assert!(service.begin_update().is_err());
+        service.stop(false);
+        assert!(service.begin_update().is_err());
+        service.finish(Ok(()));
+        service.begin_update().unwrap();
+    }
+
+    #[test]
     fn cancel_during_login_prevents_a_late_pin_or_duplicate_start() {
         let mut service = Controller::default();
         let mut cancel = service.begin().unwrap();
+        assert!(!service.can_edit_config());
         assert!(service.begin().is_err());
         assert!(service.stop(false));
         assert!(cancel.try_recv().is_ok());
@@ -171,6 +213,7 @@ mod tests {
         assert!(service.begin().is_err());
         service.finish(Ok(()));
         assert!(matches!(service.status, Status::Stopped));
+        assert!(service.can_edit_config());
     }
 
     #[test]
@@ -179,6 +222,7 @@ mod tests {
         let _first = service.begin().unwrap();
         service.finish(Err("unavailable".into()));
         assert!(matches!(service.status, Status::Error(_)));
+        assert!(service.can_edit_config());
         let _second = service.begin().unwrap();
         assert!(matches!(service.status, Status::Starting));
         assert!(service.stop(false));

@@ -12,6 +12,7 @@ Pasang [Arisa32 untuk Android](https://github.com/SakuraSymphonyReTranslation/ar
 4. [Pilih bahasa game](#pilih-bahasa-game)
 5. [Simpan progres](#simpan-progres)
 6. [Periksa koneksi](#periksa-koneksi)
+7. [Perbarui Bridge](#perbarui-bridge)
 
 ## Pasang Bridge
 
@@ -20,6 +21,8 @@ Pasang [Arisa32 untuk Android](https://github.com/SakuraSymphonyReTranslation/ar
 Jika memakai AppImage, buka properti berkas, izinkan eksekusi, lalu klik dua kali. Di Arch Linux, periksa ketersediaan `fuse2` jika muncul pesan `libfuse.so.2`. Jika pustaka sistem tidak cocok, lihat [cara membangun dari kode sumber](../desktop-ui/INSTALLERS.md). Gunakan paket dari repositori resmi proyek ini.
 
 ## Tambahkan game
+
+Pilih **Tema** di bagian atas jendela untuk memakai **Terang**, **Gelap**, atau mengikuti **Sistem**. Pilihan ini tersimpan di komputer.
 
 Tutup game di PC. Klik **Tambah game**, lalu buka program utama game. Pada contoh di bawah, pilih `DC2PC.exe`. Bridge memakai lokasinya untuk menemukan `AdvData`. Langkahnya sama di Linux dan macOS karena Bridge hanya membaca berkasnya.
 
@@ -50,6 +53,8 @@ Jaga kerahasiaan QR dan kode. Gunakan **Kode baru** jika waktu habis. Biarkan PC
 
 **Ingin mengganti daftar?** Pilih **Kelola game** di Bridge, tambahkan atau hapus beberapa judul, lalu klik **Terapkan perubahan**. Tunggu beberapa detik di pustaka HP. Jika Anda sedang bermain, perubahan terlihat setelah kembali ke pustaka. Menghapus judul dari daftar tetap menyisakan berkas game di PC dan simpanan di HP.
 
+Game yang sedang disiapkan atau dimainkan di HP tidak bisa dihapus dari daftar atau diubah profilnya. Tutup game di HP sampai kembali ke pustaka untuk membuka kuncinya. Anda tetap bisa mengelola game lain tanpa memutus koneksi.
+
 ## Pilih bahasa game
 
 Di kartu Remote Play, buka **Kelola → Bahasa game**. Arisa32 mengingat pilihan per game. Bahasa bawaan mengikuti edisi asli, termasuk Inggris resmi pada edisi tertentu.
@@ -74,3 +79,17 @@ Simpan sebelum memilih **Akhiri koneksi**. Jika koneksi terputus, kartu Remote P
 | Video tersendat meski ping rendah | Ping mengukur waktu respons. Video juga memerlukan aliran data yang stabil. Coba dekati router dan hentikan sementara unduhan besar. |
 
 Saat bermain lewat Bridge, buka menu titik tiga di HP lalu pilih **Tampilkan ping**. Ikon Wi-Fi di kanan bawah berwarna hijau hingga 50 ms, oranye pada 51–150 ms, dan merah di atas 150 ms. Matikan pilihan yang sama untuk menyembunyikannya.
+
+## Perbarui Bridge
+
+Buka **Pembaruan aplikasi** di jendela Bridge. Secara bawaan, Bridge memeriksa versi baru sekitar 15 detik setelah dibuka, lalu setiap 6 jam. Pemeriksaan otomatis dilewati selama koneksi HP aktif.
+
+- Hilangkan centang **Periksa pembaruan otomatis** untuk mematikannya. Pilihan tersimpan di komputer dan tetap berlaku setelah aplikasi dibuka ulang.
+- Gunakan **Periksa sekarang** kapan saja untuk pemeriksaan manual, termasuk saat pemeriksaan otomatis mati.
+- Jika tersedia versi lebih baru, simpan permainan dan kembali ke pustaka HP. Hentikan koneksi Bridge, lalu pilih **Unduh dan pasang** dan setujui konfirmasinya.
+
+Bridge menampilkan kemajuan unduhan dan memeriksa tanda tangan paket sebelum memasangnya. Aplikasi dibuka ulang setelah pemasangan. Game di PC dan simpanan di HP tetap di lokasinya. Jika unduhan terputus atau verifikasi gagal, paket tidak dipasang. Periksa lagi untuk mengulang.
+
+Pembaruan disiapkan untuk installer EXE/MSI di Windows, aplikasi Mac Intel/Apple Silicon, serta AppImage/DEB/RPM di Linux. Sistem mungkin meminta izin administrator, terutama untuk paket sistem Linux. Pasang Bridge lewat installer agar lokasi pemasangannya dikelola oleh sistem.
+
+Build lama yang belum mempunyai menu ini perlu diperbarui manual satu kali. Jika tertulis paket pembaruan belum diterbitkan, gunakan build yang tersedia atau tunggu rilis berikutnya. Pemeriksaan otomatis hanya menawarkan versi yang lebih baru.

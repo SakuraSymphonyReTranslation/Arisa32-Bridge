@@ -12,6 +12,7 @@ Install [Arisa32 for Android](https://github.com/SakuraSymphonyReTranslation/ari
 4. [Choose a game language](#choose-a-game-language)
 5. [Save your progress](#save-your-progress)
 6. [Check the connection](#check-the-connection)
+7. [Update Bridge](#update-bridge)
 
 ## Install Bridge
 
@@ -20,6 +21,8 @@ Open the [latest release](https://github.com/SakuraSymphonyReTranslation/Arisa32
 For an AppImage, open the file properties, allow execution, then double-click the file. If Arch Linux reports a missing `libfuse.so.2`, check for `fuse2`. If your system libraries are incompatible, see [building from source](../desktop-ui/INSTALLERS.md#english). Download packages from this project's own repository.
 
 ## Add a game
+
+Use **Theme** at the top of the window to select **Light**, **Dark**, or follow the **System** setting. Your choice is saved on this computer.
 
 Close the game on your computer. Choose **Add game** and select the main executable. In this example, select `DC2PC.exe`. Bridge uses its location to find `AdvData`. Follow the same steps on Linux and macOS. Bridge reads the files without running the EXE.
 
@@ -50,6 +53,8 @@ Keep the QR and digits private. Use **New code** if the timer runs out. Keep the
 
 **Want to change the list?** Select **Manage games** in Bridge, add or remove titles, then select **Apply changes**. Allow a few seconds for the phone library to refresh. If you are playing, the changes appear when you return to the library. Removing a title leaves the files on the computer and the saves on the phone.
 
+A game being prepared or played on your phone cannot be removed from the list or assigned a different profile. Close the game on your phone and return to the library to unlock it. You can still manage other games without disconnecting.
+
 ## Choose a game language
 
 On a Remote Play card, choose **Manage → Game language**. Arisa32 remembers your choice for each game. The base language follows your edition, including official English where available.
@@ -74,3 +79,17 @@ Save before choosing **Disconnect**. If the connection drops, Remote Play cards 
 | Video stutters despite low ping | Ping measures response time. Video also needs a steady flow of data. Try moving closer to the router and pausing large downloads. |
 
 During Remote Play, open the three-dot menu on your phone and select **Show ping**. The Wi-Fi icon in the lower right is green up to 50 ms, orange at 51–150 ms and red above 150 ms. Turn the same option off to hide it.
+
+## Update Bridge
+
+Open **App updates** in the Bridge window. By default, Bridge checks for a newer version about 15 seconds after opening, then every 6 hours. Automatic checks are skipped while a phone connection is active.
+
+- Clear **Check for updates automatically** to turn it off. Your choice is saved on the computer and survives an app restart.
+- Use **Check now** for a manual check at any time, including when automatic checks are off.
+- When a newer version is available, save your game and return to the phone library. Stop the Bridge connection, choose **Download and install**, then confirm.
+
+Bridge shows download progress and verifies the package signature before installation. It reopens after installation. Games on the PC and saves on the phone stay in place. An interrupted download or failed verification stops installation. Check again to retry.
+
+Update packages are configured for Windows EXE/MSI installers, Intel/Apple Silicon Mac apps and Linux AppImage/DEB/RPM. Your system may request administrator permission, especially for Linux system packages. Install Bridge through an installer so the system manages its installation location.
+
+Older builds without this menu need one manual update. If the app says update packages have not been published, use an available build or wait for the next release. Automatic checks only offer newer versions.

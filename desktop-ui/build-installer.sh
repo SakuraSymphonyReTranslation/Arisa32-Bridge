@@ -9,5 +9,10 @@ case "$(uname -s)" in
 esac
 cli=(cargo tauri)
 if [[ -n "${TAURI_CLI:-}" ]]; then cli=("$TAURI_CLI"); fi
-"${cli[@]}" build --ci --bundles "$bundles" "$@" -- --locked
+options=()
+if [[ -z "${TAURI_SIGNING_PRIVATE_KEY:-}" ]]; then
+  options+=(--config '{"bundle":{"createUpdaterArtifacts":false}}')
+  echo 'No updater signing key supplied. Building installers without updater signatures.'
+fi
+"${cli[@]}" build --ci --bundles "$bundles" "${options[@]}" "$@" -- --locked
 printf 'Build output in %s\n' "$CARGO_TARGET_DIR"

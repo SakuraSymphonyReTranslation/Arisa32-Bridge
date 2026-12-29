@@ -1,6 +1,8 @@
 name: Build Arisa32 Bridge
 
 on:
+  release:
+    types: [published]
   workflow_dispatch:
   push:
     branches: [main]
@@ -51,36 +53,106 @@ jobs:
         run: cargo test --release --locked --lib
       - name: Test the desktop integration
         run: cargo test --release --locked --manifest-path desktop-ui/src-tauri/Cargo.toml
+      - name: Test updater manifest generation
+        run: node desktop-ui/tests/update-manifest.cjs
+      - name: Test themes and game management UI
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          npm install --no-save --no-audit --no-fund --prefix "$env:RUNNER_TEMP/ui-checks" playwright-core@1.66.1
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $env:NODE_PATH = "$env:RUNNER_TEMP/ui-checks/node_modules"
+          node desktop-ui/tests/ui.cjs
+          exit $LASTEXITCODE
       - name: Build Windows installers
         if: runner.os == 'Windows'
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ github.event_name != 'pull_request' && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
         run: ./desktop-ui/build-installer.ps1 -TauriCli "$env:RUNNER_TEMP/cli/node_modules/.bin/tauri.cmd"
       - name: Build macOS or Linux packages
         if: runner.os != 'Windows'
         env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ github.event_name != 'pull_request' && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
           APPIMAGE_EXTRACT_AND_RUN: '1'
           NO_STRIP: 'true'
         run: TAURI_CLI="$RUNNER_TEMP/cli/node_modules/.bin/tauri" bash desktop-ui/build-installer.sh
       - name: Check packages and write SHA256SUMS.txt
         shell: pwsh
+        env:
+          SIGNATURES_REQUIRED: ${{ github.event_name != 'pull_request' }}
+          PACKAGE_PLATFORM: ${{ matrix.package }}
         run: |
+          $ErrorActionPreference = 'Stop'
+          $config = Get-Content desktop-ui/src-tauri/tauri.conf.json -Raw | ConvertFrom-Json
+          $version = $config.version
           $patterns = switch ($env:RUNNER_OS) {
             Windows { 'nsis/*-setup.exe', 'msi/*.msi' }
             Linux { 'deb/*.deb', 'rpm/*.rpm', 'appimage/*.AppImage' }
-            macOS { 'dmg/*.dmg' }
+            macOS { 'dmg/*.dmg', 'macos/*.app.tar.gz' }
           }
-          New-Item -ItemType Directory -Path packages | Out-Null
+          $output = "$env:RUNNER_TEMP/packages"
+          New-Item -ItemType Directory -Path $output | Out-Null
           foreach ($pattern in $patterns) {
+            if ($pattern -eq 'macos/*.app.tar.gz' -and $env:SIGNATURES_REQUIRED -ne 'true') { continue }
             $files = @(Get-ChildItem -File -Path "$env:CARGO_TARGET_DIR/release/bundle/$pattern")
             if ($files.Count -ne 1 -or !$files[0].Length) { throw "Expected a single $pattern" }
             $file = $files[0]
             $name = $file.Name.Replace(' ', '-')
-            Copy-Item -LiteralPath $file.FullName -Destination "packages/$name"
-            $hash = (Get-FileHash -LiteralPath "packages/$name" -Algorithm SHA256).Hash.ToLowerInvariant()
-            "$hash  $name" >> packages/SHA256SUMS.txt
+            if ($name.EndsWith('.app.tar.gz')) {
+              $arch = if ($env:PACKAGE_PLATFORM -eq 'macOS-Apple-Silicon') { 'aarch64' } else { 'x64' }
+              $name = "Arisa32-Bridge_$($version)_$($arch).app.tar.gz"
+            }
+            Copy-Item -LiteralPath $file.FullName -Destination "$output/$name"
+            if ($env:SIGNATURES_REQUIRED -eq 'true' -and !$name.EndsWith('.dmg')) {
+              Copy-Item -LiteralPath ($file.FullName + '.sig') -Destination "$output/$name.sig"
+            }
+          }
+          if ($env:RUNNER_OS -eq 'Windows') {
+            Copy-Item -LiteralPath "$env:CARGO_TARGET_DIR/release/arisa32-bridge.exe" -Destination "$output/arisa32-bridge.exe"
+          }
+          if ($env:SIGNATURES_REQUIRED -eq 'true') {
+            cargo run --release --locked --manifest-path desktop-ui/src-tauri/Cargo.toml --example verify_updates -- $output
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            node desktop-ui/update-manifest.cjs fragment $output $env:PACKAGE_PLATFORM
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          Get-ChildItem -LiteralPath $output -File | Sort-Object Name | ForEach-Object {
+            $hash = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $($_.Name)" >> "$output/SHA256SUMS.txt"
           }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Arisa32-Bridge-${{ matrix.package }}
-          path: packages/
+          path: ${{ runner.temp }}/packages/
           if-no-files-found: error
           compression-level: 0
+
+  release-assets:
+    name: Publish signed updater packages
+    needs: desktop
+    if: github.event_name == 'release' && !github.event.release.prerelease
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          pattern: Arisa32-Bridge-*
+          path: ${{ runner.temp }}/downloads
+      - name: Prepare release assets
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./desktop-ui/src-tauri/tauri.conf.json').version")
+          test "$RELEASE_TAG" = "v$version"
+          node desktop-ui/update-manifest.cjs merge "$RUNNER_TEMP/downloads"
+          mkdir "$RUNNER_TEMP/publish"
+          find "$RUNNER_TEMP/downloads" -type f ! -name 'SHA256SUMS.txt' ! -name 'update-*.json' -exec cp -n {} "$RUNNER_TEMP/publish/" \;
+          cd "$RUNNER_TEMP/publish"
+          sha256sum * > SHA256SUMS.txt
+          gh release upload "$RELEASE_TAG" ./* --clobber --repo "$GITHUB_REPOSITORY"

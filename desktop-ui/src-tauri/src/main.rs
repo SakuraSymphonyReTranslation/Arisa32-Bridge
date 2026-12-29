@@ -2,6 +2,7 @@
 
 mod service;
 mod settings;
+mod updates;
 
 use service::{Service, bridge_status, pairing_qr, renew_code, start_bridge, stop_bridge};
 use settings::{check_games, import_config, load_config, pick_game, pick_oauth, save_config};
@@ -21,6 +22,9 @@ fn restore(app: &AppHandle) {
 
 #[tauri::command]
 fn quit(app: AppHandle, confirmed: bool) -> bool {
+    if app.state::<Service>().lock().unwrap().is_updating() {
+        return false;
+    }
     if !stop_bridge(app.state::<Service>(), confirmed) {
         return false;
     }
@@ -29,6 +33,11 @@ fn quit(app: AppHandle, confirmed: bool) -> bool {
 }
 
 fn request_quit(app: &AppHandle) {
+    if app.state::<Service>().lock().unwrap().is_updating() {
+        restore(app);
+        let _ = app.emit("update-busy", ());
+        return;
+    }
     if !quit(app.clone(), false) {
         restore(app);
         let _ = app.emit("confirm-quit", ());
@@ -43,6 +52,20 @@ struct TrayLabels {
 #[tauri::command]
 fn profiles() -> &'static [(&'static str, &'static str)] {
     arisa32_bridge_core::PROFILES
+}
+
+#[tauri::command]
+fn set_theme(app: AppHandle, theme: &str) -> Result<(), String> {
+    let theme = match theme {
+        "light" => Some(tauri::Theme::Light),
+        "dark" => Some(tauri::Theme::Dark),
+        "system" => None,
+        _ => return Err("unknown theme".into()),
+    };
+    app.get_webview_window("main")
+        .ok_or("main window unavailable")?
+        .set_theme(theme)
+        .map_err(|error| error.to_string())
 }
 
 #[tauri::command]
@@ -100,6 +123,7 @@ fn install_tray(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
 fn main() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| restore(app)))
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(Service::default())
         .invoke_handler(tauri::generate_handler![
             start_bridge,
@@ -115,11 +139,17 @@ fn main() {
             pick_game,
             check_games,
             settings::update_games,
+            updates::update_status,
+            updates::set_automatic_updates,
+            updates::check_update,
+            updates::install_update,
+            set_theme,
             profiles,
             platform,
             quit
         ])
         .setup(|app| {
+            updates::setup(app.handle());
             if let Err(err) = install_tray(app.handle()) {
                 eprintln!("Tray unavailable: {err}");
             }
@@ -148,6 +178,13 @@ fn main() {
         .build(tauri::generate_context!());
     match app {
         Ok(app) => app.run(|_app, event| match event {
+            tauri::RunEvent::ExitRequested { api, .. }
+                if _app.state::<Service>().lock().unwrap().is_updating() =>
+            {
+                api.prevent_exit();
+                restore(_app);
+                let _ = _app.emit("update-busy", ());
+            }
             #[cfg(target_os = "macos")]
             tauri::RunEvent::Reopen { .. } => restore(_app),
             tauri::RunEvent::Exit => {

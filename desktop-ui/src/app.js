@@ -4,6 +4,7 @@ const $ = id => document.getElementById(id);
 const messages = {
   id: {
     stopped: 'Belum terhubung', starting: 'Menyiapkan koneksi…', running: 'Aktif', stopping: 'Menghentikan…', error: 'Belum terhubung',
+    theme: 'Tema', systemTheme: 'Sistem', lightTheme: 'Terang', darkTheme: 'Gelap', language: 'Bahasa',
     code: 'Tampilkan kode', network: 'Main di HP', import: 'Impor pengaturan',
     lan: 'Gunakan jaringan rumah yang sama. PC boleh pakai kabel LAN dan HP pakai Wi-Fi. Masuk ke Cloud Save di Arisa32, lalu gunakan akun Google yang sama di PC.',
     pc: 'Jaringan PC', phone: 'Batasi ke IP HP tertentu (opsional)', desktop: 'JSON Desktop (opsional)',
@@ -15,11 +16,13 @@ const messages = {
     authorizeHelp: 'Biarkan Arisa32 terbuka di HP. Jika Anda membatalkan koneksi, buat kode baru.',
     connected: 'HP terhubung', chooseGame: 'Buka Daftar Game di HP dan pilih game bertanda Remote Play. Anda bisa berganti game tanpa memindai ulang QR.',
     playing: 'Sedang dimainkan di HP', playingHelp: 'Biarkan PC menyala. Tutup game di HP sebelum membuka atau mengubah berkasnya di PC. Simpanan ada di HP.',
+    preparing: 'Menyiapkan game di HP', preparingHelp: 'Bridge sedang memeriksa dan meminjam berkas game. Biarkan kedua aplikasi terbuka sampai game siap.',
+    inUse: 'Sedang dipakai di HP. Tutup game di HP untuk mengubah profil atau menghapusnya dari daftar.',
     ended: 'Tidak ada koneksi aktif', endedHelp: 'Kode sudah tidak berlaku. Buat kode baru untuk menghubungkan HP.',
     confirm: 'Mengakhiri koneksi akan menutup game di HP. Simpan permainan di HP terlebih dahulu.', disconnect: 'Akhiri koneksi',
     games: 'Game di PC', add: 'Tambah game', browse: 'Pilih file', profile: 'Profil game', choose: 'Pilih judul…',
     manage: 'Kelola game', applyGames: 'Terapkan perubahan', updated: 'Daftar game diperbarui.',
-    editHelp: 'Menghapus judul dari daftar tidak menghapus berkas di PC atau simpanan di HP. Jika sedang bermain, Anda akan melihat perubahan saat kembali ke pustaka.',
+    editHelp: 'Game yang sedang dipakai di HP tetap terkunci dalam daftar. Game lain bisa ditambah atau dihapus. Menghapus dari daftar tidak menghapus berkas game atau simpanan.',
     noShared: 'Belum ada game yang dibagikan. Pilih Kelola game untuk menambahkannya.',
     empty: 'Pilih file EXE utama game. Folder AdvData harus berada di samping file tersebut.',
     remove: 'Hapus dari daftar', quit: 'Keluar', check: 'Periksa game', save: 'Simpan', start: 'Masuk dengan Google', stop: 'Hentikan', cancel: 'Batalkan',
@@ -40,6 +43,7 @@ const messages = {
   },
   en: {
     stopped: 'Not connected', starting: 'Starting…', running: 'Running', stopping: 'Stopping…', error: 'Not connected',
+    theme: 'Theme', systemTheme: 'System', lightTheme: 'Light', darkTheme: 'Dark', language: 'Language',
     code: 'Show code', network: 'Play on your phone', import: 'Import settings',
     lan: 'Use the same home network. Your PC can use Ethernet while your phone uses Wi-Fi. Sign in to Cloud Save in Arisa32, then use the same Google account on this PC.',
     pc: 'PC network', phone: 'Restrict to this phone IP (optional)', desktop: 'Desktop JSON (optional)',
@@ -51,11 +55,13 @@ const messages = {
     authorizeHelp: 'Keep Arisa32 open on your phone. If you cancel, create a new code.',
     connected: 'Phone connected', chooseGame: 'Open Game Library on your phone and choose a game marked Remote Play. You can switch games without scanning again.',
     playing: 'Playing on your phone', playingHelp: 'Keep the PC awake. Close the game on your phone before opening or changing its files on the PC. Saves stay on the phone.',
+    preparing: 'Preparing the game on your phone', preparingHelp: 'Bridge is checking and borrowing the game files. Keep both apps open until the game is ready.',
+    inUse: 'In use on your phone. Close the game on your phone to change its profile or remove it from the list.',
     ended: 'No active connection', endedHelp: 'The code is no longer valid. Create a new one to connect your phone.',
     confirm: 'Disconnecting closes the game on your phone. Save your progress on the phone first.', disconnect: 'Disconnect',
     games: 'Games on this PC', add: 'Add game', browse: 'Browse', profile: 'Game profile', choose: 'Choose a title…',
     manage: 'Manage games', applyGames: 'Apply changes', updated: 'Game list updated.',
-    editHelp: 'Removing a game keeps its files on your PC and saves on your phone. If you’re playing, the list updates when you return to the library.',
+    editHelp: 'The game in use on your phone stays locked in the list. You can add or remove other games. Removing a game keeps its files and saves.',
     noShared: 'No games are shared. Select Manage games to add one.',
     empty: 'Select the game’s main EXE. Its folder must also contain AdvData.',
     remove: 'Remove from list', quit: 'Quit', check: 'Check games', save: 'Save', start: 'Sign in with Google', stop: 'Stop', cancel: 'Cancel',
@@ -87,6 +93,7 @@ let revision = 0;
 let networks = [];
 let lastCode = '';
 let connected = false;
+let protectedGame = null;
 let timer;
 let language = localStorage.getItem('language') === 'en' ? 'en' : 'id';
 const t = key => messages[language][key];
@@ -98,6 +105,7 @@ function report(message, error = false) {
 
 function failure(error) {
   const detail = String(error);
+  if (detail === 'game in use') return report(t('inUse'), true);
   if (detail.includes('no local network')) return report(t('badAddress'), true);
   if (detail.includes('rejected desktop OAuth')) return report(t('rejectedClient'), true);
   if (detail.includes('desktop OAuth JSON')) return report(t('badDesktop'), true);
@@ -111,6 +119,7 @@ function failure(error) {
     'duplicate game and profile': 'Game dengan profil yang sama sudah ada dalam daftar.',
     'library busy': 'Daftar game sedang diperbarui. Tunggu sebentar, lalu coba lagi.',
     'Bridge stopped': 'Bridge sudah berhenti. Simpan daftar di halaman utama.',
+    'Bridge running; use Manage games': 'Bridge sedang aktif. Gunakan Kelola game untuk mengubah daftar.',
     'use the physical LAN address of this PC and one phone on the same private subnet': 'Periksa alamat PC dan HP. Keduanya harus memakai jaringan lokal yang sama.',
     'Google login timed out': 'Waktu untuk masuk ke Google habis.',
     'Google login cancelled': 'Login Google dibatalkan.',
@@ -121,9 +130,10 @@ function failure(error) {
 }
 
 function controls() {
+  const updating = window.bridgeUpdates.busy;
   const active = ['starting', 'running', 'stopping'].includes(phase);
   const editing = previousGames !== null;
-  $('editor').disabled = busy || (active && !editing);
+  $('editor').disabled = busy || updating || (active && !editing);
   $('editor').hidden = phase === 'running' && !editing;
   $('manage').disabled = busy || phase !== 'running';
   $('manage').setAttribute('aria-expanded', String(editing));
@@ -134,19 +144,20 @@ function controls() {
   $('cancelEdit').disabled = busy;
   $('applyGames').disabled = busy;
   $('quit').hidden = editing;
-  $('quit').disabled = busy;
+  $('quit').disabled = busy || updating;
   $('language').disabled = busy;
   $('add').disabled = games.length >= 32;
   $('add').classList.toggle('primary', !games.length);
   $('check').disabled = busy || active || !games.length;
-  $('save').disabled = busy || active;
+  $('save').disabled = busy || active || updating;
   $('save').hidden = active;
-  $('start').disabled = busy || active;
+  $('start').disabled = busy || active || updating;
   $('start').hidden = active || !games.length;
   $('renew').disabled = busy || connected;
   $('stop').hidden = !active || editing;
   $('stop').disabled = busy || phase === 'stopping';
   $('stop').textContent = t(phase === 'starting' ? 'cancel' : connected ? 'disconnect' : 'stop');
+  window.bridgeUpdates.setBridgeState(phase, busy);
 }
 
 function drawQr(modules) {
@@ -189,11 +200,11 @@ async function pairing(connection, current) {
   connected = connection?.state === 'connected';
   $('pair').hidden = !connection || previousGames !== null;
   if (!connection) return;
-  const state = Number.isInteger(connection.game) ? 'playing' : connection.state;
-  const help = {waiting: 'scan', authorizing: 'authorizeHelp', connected: 'chooseGame', playing: 'playingHelp', ended: 'endedHelp'};
-  const title = state === 'playing' ? connection.title || t(state) : t(state);
+  const state = connection.preparing ? 'preparing' : Number.isInteger(connection.game) ? 'playing' : connection.state;
+  const help = {waiting: 'scan', authorizing: 'authorizeHelp', connected: 'chooseGame', playing: 'playingHelp', preparing: 'preparingHelp', ended: 'endedHelp'};
+  const title = state === 'playing' || state === 'preparing' ? connection.title || t(state) : t(state);
   if ($('step').textContent !== title) $('step').textContent = title;
-  $('status').textContent = t(state === 'playing' || connected ? state : 'running');
+  $('status').textContent = t(connected ? state : 'running');
   const empty = state === 'connected' && !(previousGames ?? games).length;
   $('help').textContent = code && $('manual').hidden ? t('scan').split('\n')[0] + '\n\n' + t('qrOnly') : t(empty ? 'noShared' : help[state]);
   const s = connection.seconds;
@@ -210,6 +221,7 @@ async function refresh() {
   if (status.phase === 'running' && phase !== status.phase) document.querySelector('main').scrollTop = 0;
   const changed = phase !== status.phase;
   phase = status.phase;
+  updateProtection(connection?.in_use || null);
   if (phase !== 'running' && previousGames !== null) finishEditing(false);
   $('status').textContent = t(phase);
   $('status').dataset.phase = phase;
@@ -238,11 +250,12 @@ function renderGames() {
       report('');
     };
     row.querySelector('strong').textContent = game.executable;
-    row.querySelector('.location span').textContent = game.data;
+    row.querySelector('.path').textContent = game.data;
     const remove = row.querySelector('button');
     remove.textContent = t('remove');
     remove.setAttribute('aria-label', t('remove') + ' ' + game.executable);
     remove.onclick = () => {
+      if (isProtected(game)) return report(t('inUse'), true);
       games.splice(index, 1);
       renderGames();
       report('');
@@ -251,12 +264,60 @@ function renderGames() {
     };
     list.appendChild(row);
   });
+  renderProtection();
   controls();
+}
+
+function sameInstallation(first, second) {
+  return first && second && first.data === second.data && first.executable === second.executable;
+}
+
+function isProtected(game) {
+  return sameInstallation(game, protectedGame);
+}
+
+function renderProtection() {
+  [...$('games').children].forEach((row, index) => {
+    const locked = isProtected(games[index]);
+    const note = row.querySelector('.in-use');
+    note.id = 'in-use-' + index;
+    note.textContent = locked ? t('inUse') : '';
+    note.hidden = !locked;
+    for (const control of row.querySelectorAll('select, button')) {
+      control.disabled = locked;
+      if (locked) control.setAttribute('aria-describedby', note.id);
+      else control.removeAttribute('aria-describedby');
+    }
+  });
+}
+
+function updateProtection(game) {
+  protectedGame = game;
+  let restored = false;
+  if (game && previousGames !== null) {
+    const draft = games.find(candidate => sameInstallation(candidate, game));
+    if (!draft) {
+      const position = previousGames.findIndex(candidate => sameInstallation(candidate, game));
+      games.splice(position < 0 ? games.length : position, 0, {...game});
+      restored = true;
+    } else if (draft.profile !== game.profile || draft.name !== game.name) {
+      Object.assign(draft, game);
+      restored = true;
+    }
+  }
+  if (restored) {
+    renderGames();
+    report(t('inUse'), true);
+  } else {
+    renderProtection();
+  }
 }
 
 async function translate() {
   document.documentElement.lang = language;
   $('language').value = language;
+  $('theme').value = window.bridgeTheme.preference;
+  window.bridgeUpdates.translate(language);
   document.querySelectorAll('[data-i18n]').forEach(node => { node.textContent = t(node.dataset.i18n); });
   renderGames();
   if (!native) throw new Error(t('unavailable'));
@@ -343,6 +404,10 @@ $('language').onchange = () => run(async () => {
   localStorage.setItem('language', language);
   await translate();
 });
+$('theme').onchange = () => {
+  window.bridgeTheme.set($('theme').value);
+  if (native) invoke('set_theme', {theme: window.bridgeTheme.preference}).catch(failure);
+};
 $('editor').oninput = () => report('');
 $('manage').onclick = () => {
   if (busy || phase !== 'running' || previousGames !== null) return;
@@ -373,7 +438,12 @@ $('applyGames').onclick = () => run(async () => {
   if (previousGames === null || phase !== 'running') return;
   if (games.length) validateGames();
   report(t('checking'));
-  await invoke('update_games', {games});
+  try {
+    await invoke('update_games', {games});
+  } catch (error) {
+    if (String(error) === 'game in use') await refresh();
+    throw error;
+  }
   finishEditing(true);
   await refresh();
 });
@@ -433,12 +503,15 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) clearTimeout(timer);
   else if (native) refresh().catch(failure);
 });
+document.addEventListener('updates-busy', controls);
 
 run(async () => {
   if (native) {
+    await invoke('set_theme', {theme: window.bridgeTheme.preference});
     profiles = new Map(await invoke('profiles'));
     await native.event.listen('confirm-quit', () => end('quit', true));
     await native.event.listen('bridge-changed', () => refresh().catch(failure));
+    await window.bridgeUpdates.init(native, language);
   }
   await translate();
   populate(await invoke('load_config'));

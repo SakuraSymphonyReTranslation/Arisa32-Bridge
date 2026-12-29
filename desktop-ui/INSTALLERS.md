@@ -18,6 +18,14 @@ Dari folder utama, jalankan perintah sesuai komputer Anda. Skrip mencetak lokasi
 
 Inti Rust ditautkan langsung ke aplikasi Tauri. Build tidak memerlukan akun Google, berkas OAuth, atau salinan game. Jangan menyertakan konfigurasi pribadi saat membagikan hasil build. [Alur GitHub Actions](../.github/workflows/desktop.yml) memuat dependensi, pengujian, dan langkah pembuatan paket.
 
+## Paket pembaruan bertanda tangan
+
+Skrip build tetap berjalan tanpa kunci penandatanganan untuk pengujian lokal dan pull request. Paket tersebut tidak dipakai oleh updater resmi. Untuk membuat paket updater, sediakan kunci privat melalui variabel lingkungan `TAURI_SIGNING_PRIVATE_KEY`. Jangan masukkan nilainya ke kode, log, atau repositori. Cadangkan kunci di tempat privat karena build yang sudah terpasang memercayai kunci publik di `src-tauri/tauri.conf.json`.
+
+GitHub Actions membaca kunci dari secret bernama sama. Setiap build non-PR memverifikasi tanda tangan paket dan versi yang terikat pada tanda tangan. Windows menghasilkan installer EXE/MSI dan `.sig`, Linux menghasilkan AppImage/DEB/RPM dan `.sig`, sedangkan kedua build Mac menghasilkan DMG serta `.app.tar.gz` bertanda tangan untuk updater. Tanda tangan updater terpisah dari sertifikat Windows Authenticode dan notarization Apple.
+
+Saat rilis stabil diterbitkan dengan tag yang sama dengan versi konfigurasi, workflow membangun keempat platform, memeriksa paket, lalu mengunggahnya bersama `latest.json` dan checksum SHA-256. Rilis percobaan dan build branch tidak mengubah endpoint pembaruan publik. Naikkan versi sebelum menerbitkan pembaruan. Tidak diperlukan rilis untuk menjalankan pengujian build.
+
 ## English
 
 For ready-to-use packages, see the [user guide](../docs/guide.en.md). To build from source, install the [Tauri 2 prerequisites](https://v2.tauri.app/start/prerequisites/), stable Rust 1.93 or newer, then run `cargo install tauri-cli --version 2.13.1 --locked`. Build on the target operating system. Linux also needs `rpm`, `patchelf` and FUSE support for AppImage.
@@ -31,6 +39,14 @@ Run the matching command from the repository root. The script prints its output 
 | Linux x64 | `bash desktop-ui/build-installer.sh` | DEB, RPM and AppImage |
 
 Tauri links the Rust core into the app. Building requires no Google account, OAuth files or games. Keep personal configuration out of distributed packages. The [GitHub Actions workflow](../.github/workflows/desktop.yml) lists dependencies, tests and packaging steps.
+
+### Signed update packages
+
+Build scripts work without a signing key for local testing and pull requests. Those packages cannot be used by the official updater. To build update packages, supply the private key through `TAURI_SIGNING_PRIVATE_KEY`. Keep its value out of code, logs and the repository. Back up the key privately because installed builds trust the public key in `src-tauri/tauri.conf.json`.
+
+GitHub Actions reads the key from the secret with the same name. Every non-PR build verifies package signatures and their signed version. Windows produces EXE/MSI installers and `.sig` files. Linux produces AppImage/DEB/RPM and `.sig` files. Each Mac build produces a DMG plus a signed `.app.tar.gz` for the updater. Updater signatures are separate from Windows Authenticode certificates and Apple notarization.
+
+When a stable release is published with a tag matching the configured version, the workflow builds all four platforms, verifies the packages and uploads them with `latest.json` and SHA-256 checksums. Prereleases and branch builds leave the public update endpoint unchanged. Increase the version before publishing an update. Build tests can run without publishing a release.
 
 ## Tests
 

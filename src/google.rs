@@ -209,6 +209,7 @@ impl IntoResponse for Page {
             ),
         };
         let html = include_str!("login.html")
+            .replace("{brand}", include_str!("../desktop-ui/src/wordmark.svg"))
             .replace("{kind}", kind)
             .replace("{title}", title)
             .replace("{hint}", hint)
@@ -416,6 +417,20 @@ mod tests {
         assert!(html.contains("Login gagal") && html.contains("Sign-in failed"));
         assert!(!html.contains("private-code") && !html.contains("expected"));
         assert!(!html.contains("<script") && !html.contains("Signed in"));
+    }
+
+    #[tokio::test]
+    async fn login_result_reuses_the_offline_wordmark_without_scripts() {
+        let response = Page::Success.into_response();
+        let bytes = axum::body::to_bytes(response.into_body(), 8192)
+            .await
+            .unwrap();
+        let html = std::str::from_utf8(&bytes).unwrap();
+        assert!(html.contains(include_str!("../desktop-ui/src/wordmark.svg")));
+        assert!(html.contains("prefers-color-scheme: dark"));
+        assert!(html.contains("Berhasil masuk di PC") && html.contains("Signed in"));
+        assert!(!html.contains("<script") && !html.contains("{brand}"));
+        assert!(!html.contains("@import") && !html.contains("<link"));
     }
 
     #[tokio::test]

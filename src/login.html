@@ -8,7 +8,8 @@
 <style type="text/css">
 body { margin:0; padding:6% 6% 2%; color:#29231e; background:#f8f5ef; font:100%/1.5 "Segoe UI",Arial,sans-serif }
 #page { max-width:32em; margin:0 auto }
-#brand { font:1.35em Georgia,serif; border-bottom:1px solid #c8bfb1; padding-bottom:.65em; margin:0 0 1.5em }
+#brand { margin:0 0 1.5em; max-width:22em }
+#brand svg { display:block; width:100%; height:auto }
 h1,h2 { margin:0; line-height:1.25; color:#854322 }
 h1 { font-size:1.65em }
 h2 { font-size:1.2em }
@@ -16,11 +17,17 @@ h2 { font-size:1.2em }
 .fail h1,.fail h2 { color:#96321c }
 p { margin:.5em 0 0 }
 #en { margin-top:1.65em; color:#594f47 }
+@media (prefers-color-scheme: dark) {
+  body { color:#f2f1ec; background:#141b21 }
+  #en { color:#bcc4cb }
+  .ok h1,.ok h2 { color:#9cddbc }
+  .fail h1,.fail h2 { color:#ffb8a5 }
+}
 </style>
 </head>
 <body class="{kind}">
 <div id="page" role="main">
-<p id="brand">Arisa32 Bridge</p>
+<div id="brand">{brand}</div>
 <h1>{title}</h1>
 <p>{hint}</p>
 <div id="en" lang="en">

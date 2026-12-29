@@ -4,17 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Arisa32 Bridge</title>
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="style.css">
+  <script src="updates.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
   <header>
-    <h1>Arisa32 Bridge</h1>
+    <h1 class="brand"><img src="wordmark.svg" width="510" height="78" alt="Arisa32 Bridge"></h1>
     <span id="status" role="status">Memuat…</span>
-    <select id="language" aria-label="Bahasa / Language">
-      <option value="id">Indonesia</option>
-      <option value="en">English</option>
-    </select>
+    <div class="preferences">
+      <label><span data-i18n="theme"></span><select id="theme">
+        <option value="system" data-i18n="systemTheme"></option>
+        <option value="light" data-i18n="lightTheme"></option>
+        <option value="dark" data-i18n="darkTheme"></option>
+      </select></label>
+      <label><span data-i18n="language"></span><select id="language">
+        <option value="id">Indonesia</option>
+        <option value="en">English</option>
+      </select></label>
+    </div>
   </header>
   <main>
     <p id="unix" class="notice" hidden data-i18n="unix"></p>
@@ -72,6 +81,21 @@
         </details>
       </details>
     </fieldset>
+    <details id="updates">
+      <summary data-update-i18n="heading"></summary>
+      <p id="currentVersion"></p>
+      <label class="check-option"><input id="automaticUpdates" type="checkbox" disabled>
+        <span data-update-i18n="automatic"></span>
+      </label>
+      <p class="hint" data-update-i18n="explanation"></p>
+      <p id="updateStatus" role="status" aria-live="polite" tabindex="-1"></p>
+      <progress id="updateProgress" aria-labelledby="updateStatus" hidden></progress>
+      <p id="updateWait" class="hint" hidden data-update-i18n="wait"></p>
+      <div class="actions">
+        <button id="checkUpdate" data-update-i18n="check" disabled></button>
+        <button id="installUpdate" data-update-i18n="install" hidden></button>
+      </div>
+    </details>
     <p id="tray" class="hint"></p>
   </main>
   <footer>
@@ -92,10 +116,18 @@
       <button value="end" data-i18n="disconnect"></button>
     </form>
   </dialog>
+  <dialog id="confirmUpdate" aria-labelledby="updateConfirmTitle">
+    <h2 id="updateConfirmTitle" data-update-i18n="install"></h2>
+    <p data-update-i18n="confirm"></p>
+    <form method="dialog" class="actions">
+      <button value="cancel" data-update-i18n="cancel" autofocus></button>
+      <button value="install" data-update-i18n="install"></button>
+    </form>
+  </dialog>
   <template id="game">
     <li>
       <label><span data-i18n="profile"></span><select class="profile"></select></label>
-      <div class="location"><strong></strong><span></span></div>
+      <div class="location"><strong></strong><span class="path"></span><p class="in-use" hidden></p></div>
       <button class="remove link" data-i18n="remove"></button>
     </li>
   </template>
