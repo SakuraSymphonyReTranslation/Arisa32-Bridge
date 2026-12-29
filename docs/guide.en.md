@@ -1,0 +1,76 @@
+# Play from PC with Arisa32 Bridge
+
+[Bahasa Indonesia](guide.md) | **English** · [Back to the README](../README.en.md)
+
+Install [Arisa32 for Android](https://github.com/SakuraSymphonyReTranslation/arisa32/blob/main/README.en.md) on your phone and Bridge on the computer that holds your games. If the files are already on your phone, follow the [local play instructions](https://github.com/SakuraSymphonyReTranslation/arisa32/blob/main/README.en.md#start-playing).
+
+## Contents
+
+1. [Install Bridge](#install-bridge)
+2. [Add a game](#add-a-game)
+3. [Connect your phone](#connect-your-phone)
+4. [Choose a game language](#choose-a-game-language)
+5. [Save your progress](#save-your-progress)
+6. [Check the connection](#check-the-connection)
+
+## Install Bridge
+
+[Download the package for your computer](../README.en.md#download-bridge) and extract the ZIP. Run the Windows installer, open the DMG on a Mac, or install the DEB or RPM with your Linux software manager. For a Mac with an M1 or newer Apple chip, choose **Apple Silicon**.
+
+For an AppImage, open the file properties, allow execution, then double-click the file. If Arch Linux reports a missing `libfuse.so.2`, check for `fuse2`. If your system libraries are incompatible, see [building from source](../desktop-ui/INSTALLERS.md#english). Download packages from this project's own repository.
+
+## Add a game
+
+Close the game on your computer. Choose **Add game** and select the main executable. In this example, select `DC2PC.exe`. Bridge uses its location to find `AdvData`. Follow the same steps on Linux and macOS. Bridge reads the files without running the EXE.
+
+```text
+DC2PC/
+├── DC2PC.exe
+├── AdvData/
+│   ├── MES/
+│   └── GRP/
+└── id_Data/
+    └── MES/
+```
+
+![Example D.C. II profile and main executable on the computer](pictures/setup-en.png)
+
+Match **Game profile** to [your edition](../README.en.md#supported-games). If you selected `DST.exe`, check which Steam edition you own. Repeat for other games. The `id_Data` folder is optional and holds an Indonesian patch.
+
+## Connect your phone
+
+1. Use the same home network. Your PC can use Ethernet and your phone can use Wi-Fi. Both devices must be able to reach each other on the same subnet. Google sign-in needs internet access.
+2. Sign in to **Cloud Save** in Arisa32. In Bridge, select **Sign in with Google** and choose the same account in your browser.
+3. On your phone, tap **Add game** or **Select Game Folder** if the library is empty. Choose **Play from PC → Scan QR**. Point the camera at your own computer. If you cannot use the camera, select **Show code** on the computer and **Enter code** on the phone. Enter four digits in each of the four boxes.
+4. When Bridge shows **Phone connected**, open **Game Library** on your phone. Choose a **Remote Play** card and wait for the file and folder checks to finish.
+
+![Example of a connected phone with Manage games and Disconnect controls](pictures/connected-en.png)
+
+Keep the QR and digits private. Use **New code** if the timer runs out. Keep the computer awake while you play. Avoid running the same game on the computer or changing its folder. On Linux and macOS, other programs can ignore file locks.
+
+**Want to change the list?** Select **Manage games** in Bridge, add or remove titles, then select **Apply changes**. Allow a few seconds for the phone library to refresh. If you are playing, the changes appear when you return to the library. Removing a title leaves the files on the computer and the saves on the phone.
+
+## Choose a game language
+
+On a Remote Play card, choose **Manage → Game language**. Arisa32 remembers your choice for each game. The base language follows your edition, including official English where available.
+
+To add a translation, exit the game first. On the computer, place a matching patch next to or inside `AdvData`. Use `id_Data/MES` for Indonesian, `eng_data/MES` for English or `jp_Data/MES` for Japanese. Keep the base scripts in `AdvData/MES`. Empty folders and incompatible scripts add no language options.
+
+Choose **Manage games → Apply changes** in Bridge to check again. You can do this without scanning another QR while connected. Importing fonts and language packs from phone storage is available only for local games.
+
+## Save your progress
+
+**Save** and **Quick Save** write to your phone. Remote Play saves are separate from local games and PC saves. Choose **Manage → Remote Play saves → Export ZIP** to back them up. Use **Restore ZIP** to recover a backup.
+
+Save before choosing **Disconnect**. If the connection drops, Remote Play cards disappear temporarily. Reconnect with the same account, game and language, then load the last completed save. Unsaved progress can be lost.
+
+## Check the connection
+
+| Symptom | What to try |
+| --- | --- |
+| Your phone cannot find the PC | Use your main home Wi-Fi. Guest networks can isolate devices. If you have several adapters, select the one connected to your router under **Advanced settings → PC network**. |
+| Bridge rejects a code | Check that both devices use the same Google account. Select **New code** and scan again. Keep codes and sign-in files private. |
+| Connected but no games appear | Check the profiles and game list in Bridge. Select **Apply changes** and wait in the phone library. |
+| Video stutters despite low ping | Ping measures response time. Video also needs a steady flow of data. Try moving closer to the router and pausing large downloads. |
+
+During Remote Play, open the three-dot menu on your phone and select **Show ping**. The Wi-Fi icon in the lower right is green up to 50 ms, orange at 51–150 ms and red above 150 ms. Turn the same option off to hide it.
