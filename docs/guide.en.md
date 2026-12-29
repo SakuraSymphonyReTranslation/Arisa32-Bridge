@@ -15,7 +15,7 @@ Install [Arisa32 for Android](https://github.com/SakuraSymphonyReTranslation/ari
 
 ## Install Bridge
 
-[Download the package for your computer](../README.en.md#download-bridge) and extract the ZIP. Run the Windows installer, open the DMG on a Mac, or install the DEB or RPM with your Linux software manager. For a Mac with an M1 or newer Apple chip, choose **Apple Silicon**.
+Open the [latest release](https://github.com/SakuraSymphonyReTranslation/Arisa32-Bridge/releases/latest), select **English** and download one file for your computer. On Windows x64, run the EXE or MSI. On a Mac, open the DMG and drag Bridge to Applications. Choose **Apple Silicon** for an M1 or newer Apple chip. On Linux, install the DEB or RPM with your software manager.
 
 For an AppImage, open the file properties, allow execution, then double-click the file. If Arch Linux reports a missing `libfuse.so.2`, check for `fuse2`. If your system libraries are incompatible, see [building from source](../desktop-ui/INSTALLERS.md#english). Download packages from this project's own repository.
 

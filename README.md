@@ -18,7 +18,7 @@ Game Anda masih di PC dan ruang di HP terbatas? Dengan **Arisa32 Bridge**, [Aris
 
 ## Unduh Bridge
 
-Masuk ke GitHub, buka [hasil build Bridge](https://github.com/SakuraSymphonyReTranslation/Arisa32-Bridge/actions/workflows/desktop.yml?query=branch%3Amain+is%3Asuccess), lalu pilih proses terbaru yang bertanda centang hijau. Di bagian **Artifacts**, unduh ZIP sesuai komputer Anda dan ekstrak isinya.
+Buka [rilis terbaru Arisa32 Bridge](https://github.com/SakuraSymphonyReTranslation/Arisa32-Bridge/releases/latest) dan pilih satu berkas dari tabel unduhan. Anda bisa mengunduhnya tanpa akun GitHub.
 
 | Komputer | Berkas yang dipilih |
 | --- | --- |
@@ -28,7 +28,7 @@ Masuk ke GitHub, buka [hasil build Bridge](https://github.com/SakuraSymphonyReTr
 | Fedora dan distro berbasis RPM x64 | Gunakan `.rpm`. |
 | Arch Linux dan distro lain x64 | Coba `.AppImage`. Izinkan berkas dijalankan dari menu properti. |
 
-Paket ini adalah build pengujian. Windows dan macOS bisa memberi peringatan karena paket belum ditandatangani penerbit. Dukungan Linux bergantung pada pustaka sistem dan dukungan AppImage di distro Anda. Baca [petunjuk pemasangan](docs/guide.md#pasang-bridge).
+Windows dan macOS bisa memberi peringatan karena paket belum ditandatangani penerbit. Dukungan Linux bergantung pada pustaka sistem dan dukungan AppImage di distro Anda. Baca [petunjuk pemasangan](docs/guide.md#pasang-bridge).
 
 ## Hubungkan HP
 

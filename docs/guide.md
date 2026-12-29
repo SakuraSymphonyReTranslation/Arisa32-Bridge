@@ -15,7 +15,7 @@ Pasang [Arisa32 untuk Android](https://github.com/SakuraSymphonyReTranslation/ar
 
 ## Pasang Bridge
 
-[Unduh paket sesuai komputer](../README.md#unduh-bridge) dan ekstrak ZIP. Pilih installer Windows, buka DMG di Mac, atau pasang DEB maupun RPM lewat pengelola aplikasi Linux. Pada Mac dengan chip M1 atau yang lebih baru, pilih **Apple Silicon**.
+[Unduh paket sesuai komputer](https://github.com/SakuraSymphonyReTranslation/Arisa32-Bridge/releases/latest). Di Windows x64, jalankan berkas EXE atau MSI. Di Mac, buka DMG dan seret Bridge ke Applications. Pilih **Apple Silicon** untuk Mac dengan chip M1 atau yang lebih baru. Di Linux, pasang DEB atau RPM lewat pengelola aplikasi.
 
 Jika memakai AppImage, buka properti berkas, izinkan eksekusi, lalu klik dua kali. Di Arch Linux, periksa ketersediaan `fuse2` jika muncul pesan `libfuse.so.2`. Jika pustaka sistem tidak cocok, lihat [cara membangun dari kode sumber](../desktop-ui/INSTALLERS.md). Gunakan paket dari repositori resmi proyek ini.
 

@@ -18,7 +18,7 @@ Short on phone storage? **Arisa32 Bridge** lets [Arisa32 for Android](https://gi
 
 ## Download Bridge
 
-Sign in to GitHub, open [Bridge builds](https://github.com/SakuraSymphonyReTranslation/Arisa32-Bridge/actions/workflows/desktop.yml?query=branch%3Amain+is%3Asuccess) and choose the latest run with a green check. Under **Artifacts**, download the ZIP for your computer and extract it.
+Open the [latest Arisa32 Bridge release](https://github.com/SakuraSymphonyReTranslation/Arisa32-Bridge/releases/latest), select **English** and choose one file from the download table. You can download it without a GitHub account.
 
 | Computer | Which file to open |
 | --- | --- |
@@ -28,7 +28,7 @@ Sign in to GitHub, open [Bridge builds](https://github.com/SakuraSymphonyReTrans
 | Fedora and other RPM distributions on x64 | Use the `.rpm`. |
 | Arch Linux and other distributions on x64 | Try the `.AppImage`. Allow execution in the file properties. |
 
-These are test builds. Windows and macOS may warn you because the packages lack a publisher signature. Linux compatibility depends on system libraries and your distribution's AppImage support. See the [installation guide](docs/guide.en.md#install-bridge).
+Windows and macOS may warn you because the packages lack a publisher signature. Linux compatibility depends on system libraries and your distribution's AppImage support. See the [installation guide](docs/guide.en.md#install-bridge).
 
 ## Connect your phone
 
