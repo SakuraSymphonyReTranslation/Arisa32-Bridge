@@ -18,6 +18,8 @@ Dari folder utama, jalankan perintah sesuai komputer Anda. Skrip mencetak lokasi
 
 Inti Rust ditautkan langsung ke aplikasi Tauri. Build tidak memerlukan akun Google, berkas OAuth, atau salinan game. Jangan menyertakan konfigurasi pribadi saat membagikan hasil build. [Alur GitHub Actions](../.github/workflows/desktop.yml) memuat dependensi, pengujian, dan langkah pembuatan paket.
 
+CI membuat paket Apple Silicon dari runner Mac Intel melalui target `aarch64-apple-darwin`. Arsitektur kedua paket Mac diperiksa dengan `lipo`, sedangkan tes Rust berjalan pada host Intel. Untuk membuat paket ARM di Mac Intel, pasang target dengan `rustup target add aarch64-apple-darwin`, lalu jalankan `TAURI_BUILD_TARGET=aarch64-apple-darwin bash desktop-ui/build-installer.sh`.
+
 ## Paket pembaruan bertanda tangan
 
 Skrip build tetap berjalan tanpa kunci penandatanganan untuk pengujian lokal dan pull request. Paket tersebut tidak dipakai oleh updater resmi. Untuk membuat paket updater, sediakan kunci privat melalui variabel lingkungan `TAURI_SIGNING_PRIVATE_KEY`. Jangan masukkan nilainya ke kode, log, atau repositori. Cadangkan kunci di tempat privat karena build yang sudah terpasang memercayai kunci publik di `src-tauri/tauri.conf.json`.
@@ -40,6 +42,8 @@ Run the matching command from the repository root. The script prints its output 
 
 Tauri links the Rust core into the app. Building requires no Google account, OAuth files or games. Keep personal configuration out of distributed packages. The [GitHub Actions workflow](../.github/workflows/desktop.yml) lists dependencies, tests and packaging steps.
 
+CI cross-compiles Apple Silicon packages on an Intel Mac using `aarch64-apple-darwin`. It checks both Mac package architectures with `lipo`, while Rust tests run on the Intel host. To build ARM packages on an Intel Mac, run `rustup target add aarch64-apple-darwin`, then `TAURI_BUILD_TARGET=aarch64-apple-darwin bash desktop-ui/build-installer.sh`.
+
 ### Signed update packages
 
 Build scripts work without a signing key for local testing and pull requests. Those packages cannot be used by the official updater. To build update packages, supply the private key through `TAURI_SIGNING_PRIVATE_KEY`. Keep its value out of code, logs and the repository. Back up the key privately because installed builds trust the public key in `src-tauri/tauri.conf.json`.
@@ -53,4 +57,5 @@ When a stable release is published with a tag matching the configured version, t
 ```sh
 cargo test --locked --lib
 cargo test --locked --manifest-path desktop-ui/src-tauri/Cargo.toml
+bash desktop-ui/tests/build-installer.sh
 ```

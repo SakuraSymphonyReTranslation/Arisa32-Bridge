@@ -24,12 +24,13 @@ jobs:
         include:
           - { runner: windows-2022, package: Windows-x64 }
           - { runner: ubuntu-22.04, package: Linux-x64 }
-          - { runner: macos-15, package: macOS-Apple-Silicon }
+          - { runner: macos-15-intel, package: macOS-Apple-Silicon, target: aarch64-apple-darwin }
           - { runner: macos-15-intel, package: macOS-Intel }
     env:
       CARGO_TERM_COLOR: always
       CARGO_PROFILE_RELEASE_DEBUG: '0'
       TAURI_CLI_VERSION: '2.13.1'
+      TAURI_BUILD_TARGET: ${{ matrix.target || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -47,6 +48,10 @@ jobs:
           rustup toolchain install stable --profile minimal --no-self-update
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           'RUSTUP_TOOLCHAIN=stable' >> $env:GITHUB_ENV
+          if ($env:TAURI_BUILD_TARGET) {
+            rustup target add $env:TAURI_BUILD_TARGET --toolchain stable
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
           "CARGO_TARGET_DIR=$env:RUNNER_TEMP/bridge-target" >> $env:GITHUB_ENV
           npm install --no-save --no-audit --no-fund --prefix "$env:RUNNER_TEMP/cli" "@tauri-apps/cli@$env:TAURI_CLI_VERSION"
       - name: Test the Rust core
@@ -55,6 +60,9 @@ jobs:
         run: cargo test --release --locked --manifest-path desktop-ui/src-tauri/Cargo.toml
       - name: Test updater manifest generation
         run: node desktop-ui/tests/update-manifest.cjs
+      - name: Test package build script
+        if: runner.os != 'Windows'
+        run: bash desktop-ui/tests/build-installer.sh
       - name: Test themes and game management UI
         if: runner.os == 'Windows'
         shell: pwsh
@@ -85,6 +93,15 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $config = Get-Content desktop-ui/src-tauri/tauri.conf.json -Raw | ConvertFrom-Json
           $version = $config.version
+          $release = "$env:CARGO_TARGET_DIR/release"
+          if ($env:TAURI_BUILD_TARGET) { $release = "$env:CARGO_TARGET_DIR/$env:TAURI_BUILD_TARGET/release" }
+          if ($env:RUNNER_OS -eq 'macOS') {
+            $binary = @(Get-ChildItem -File -Path "$release/bundle/macos/*.app/Contents/MacOS/*")
+            if ($binary.Count -ne 1) { throw 'Expected one macOS executable' }
+            $arch = if ($env:TAURI_BUILD_TARGET) { 'arm64' } else { 'x86_64' }
+            lipo -verify_arch $arch $binary[0].FullName
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
           $patterns = switch ($env:RUNNER_OS) {
             Windows { 'nsis/*-setup.exe', 'msi/*.msi' }
             Linux { 'deb/*.deb', 'rpm/*.rpm', 'appimage/*.AppImage' }
@@ -94,7 +111,7 @@ jobs:
           New-Item -ItemType Directory -Path $output | Out-Null
           foreach ($pattern in $patterns) {
             if ($pattern -eq 'macos/*.app.tar.gz' -and $env:SIGNATURES_REQUIRED -ne 'true') { continue }
-            $files = @(Get-ChildItem -File -Path "$env:CARGO_TARGET_DIR/release/bundle/$pattern")
+            $files = @(Get-ChildItem -File -Path "$release/bundle/$pattern")
             if ($files.Count -ne 1 -or !$files[0].Length) { throw "Expected a single $pattern" }
             $file = $files[0]
             $name = $file.Name.Replace(' ', '-')
@@ -108,7 +125,7 @@ jobs:
             }
           }
           if ($env:RUNNER_OS -eq 'Windows') {
-            Copy-Item -LiteralPath "$env:CARGO_TARGET_DIR/release/arisa32-bridge.exe" -Destination "$output/arisa32-bridge.exe"
+            Copy-Item -LiteralPath "$release/arisa32-bridge.exe" -Destination "$output/arisa32-bridge.exe"
           }
           if ($env:SIGNATURES_REQUIRED -eq 'true') {
             cargo run --release --locked --manifest-path desktop-ui/src-tauri/Cargo.toml --example verify_updates -- $output
