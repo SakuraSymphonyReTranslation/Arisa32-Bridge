@@ -69,14 +69,14 @@ async function main() {
             case 'platform': return [true, false];
             case 'load_config': return structuredClone(test.config);
             case 'lan_networks': return [{pc: '192.168.100.4', name: 'Test network'}];
-            case 'bridge_status': return [{phase: test.phase, detail: test.loginError}, test.phase === 'running' ? {state: 'connected', game: test.active ? 0 : null, title: test.active?.name, in_use: test.active, preparing: test.preparing} : null];
+            case 'bridge_status': return [{phase: test.phase, detail: test.phase === 'starting' ? test.startup : test.loginError}, test.phase === 'running' ? {state: 'connected', game: test.active ? 0 : null, title: test.active?.name, in_use: test.active, preparing: test.preparing} : null];
             case 'update_games':
               if (test.startOnApply) {test.active = test.startOnApply; test.preparing = true; test.startOnApply = null;}
               if (test.active && !args.games.some(game => JSON.stringify(game) === JSON.stringify(test.active))) throw 'game in use';
               test.config.games = structuredClone(args.games); return;
             case 'save_config': test.config = structuredClone(args.config); return;
             case 'stop_bridge': test.phase = 'stopped'; return true;
-            case 'start_bridge': test.phase = 'starting'; return;
+            case 'start_bridge': test.phase = 'starting'; test.startup = {step: 'signing_in'}; return;
             case 'check_games': return ['Test fixture (dcsv) 8 assets'];
             case 'import_config': case 'pick_oauth': case 'pick_game': return null;
             case 'renew_code': case 'quit': return true;
@@ -264,6 +264,53 @@ async function main() {
       await login.close();
     }
     checks.push('Login result renders in both themes with the shared wordmark and no scripts. No page errors.');
+
+    await page.evaluate(() => {test.phase = 'stopped'; test.listeners['bridge-changed']();});
+    await page.locator('#start:not(:disabled)').waitFor();
+    for (const language of ['id', 'en']) {
+      await page.locator('#language').selectOption(language);
+      for (const theme of ['light', 'dark']) {
+        await page.locator('#theme').selectOption(theme);
+        await page.locator('#start').click();
+        await page.waitForFunction(() => document.getElementById('message').textContent.includes('Google'));
+        assert.equal(await page.locator('#startupProgress').isVisible(), false);
+        const signInFooterHeight = await page.locator('footer').evaluate(element => element.offsetHeight);
+        for (const completed of [0, 1]) {
+          await page.evaluate(completed => {
+            test.startup = {step: 'checking', completed, total: 2, title: 'D.C. 4 Plus Harmony'};
+            test.listeners['bridge-changed']();
+          }, completed);
+          await page.waitForFunction(value => document.getElementById('startupProgress').value === value
+            && document.getElementById('startupProgress').style.visibility === 'visible', completed);
+          const message = await page.locator('#message').textContent();
+          assert.ok(message.includes(language === 'id' ? 'Memeriksa game ' + (completed + 1) + ' dari 2' : 'Checking game ' + (completed + 1) + ' of 2'));
+          assert.ok(message.includes('D.C. 4 Plus Harmony'));
+          assert.equal(await page.locator('#startupProgress').getAttribute('max'), '2');
+          assert.ok((await page.locator('#startupProgress').getAttribute('aria-valuetext')).startsWith(String(completed)));
+          assert.equal(await page.locator('#startupProgress').getAttribute('aria-labelledby'), 'message');
+          assert.equal(message.includes('browser'), false);
+        }
+        assert.equal(await page.locator('footer').evaluate(element => element.offsetHeight), signInFooterHeight);
+        await page.setViewportSize({width: 470, height: 460});
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+        await page.screenshot({path: path.join(output, 'startup-' + language + '-' + theme + '.png'), fullPage: true});
+        await page.setViewportSize({width: 850, height: 670});
+        await page.evaluate(() => {test.startup = {step: 'connecting'}; test.listeners['bridge-changed']();});
+        await page.waitForFunction(expected => document.getElementById('message').textContent === expected, language === 'id' ? 'Menyiapkan koneksi HP…' : 'Preparing the phone connection…');
+        assert.equal(await page.locator('#startupProgress').isVisible(), false);
+        await page.locator('#stop').focus();
+        await page.keyboard.press('Enter');
+        await page.locator('#start:not(:disabled)').waitFor();
+        assert.equal(await page.locator('#startupProgress').isVisible(), false);
+      }
+    }
+    await page.locator('#start').click();
+    await page.waitForFunction(() => test.phase === 'starting');
+    await page.evaluate(() => {test.phase = 'error'; test.loginError = 'Google login timed out';});
+    await page.waitForFunction(() => document.getElementById('message').classList.contains('error'));
+    await page.locator('#start:not(:disabled)').waitFor();
+    assert.equal(await page.locator('#startupProgress').isVisible(), false);
+    checks.push('Sign-in, per-game progress and connection setup show their actual stage in both languages and themes. Progress is labelled, footer space is reserved, keyboard cancellation works, and polling recovers a missed startup event.');
 
     for (const language of ['id', 'en']) {
       await page.locator('#language').selectOption(language);

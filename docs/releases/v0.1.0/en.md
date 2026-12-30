@@ -23,6 +23,8 @@ Windows and macOS may show warnings because the packages lack Authenticode or Ap
 
 ## What changed
 
+- Official installers include the Google sign-in configuration. Choose the same account you use for Cloud Save on your phone.
+- The sign-in browser opens before game checks begin. After sign-in, a progress bar shows the current title and the number of games checked, then Bridge prepares the phone connection.
 - A game being prepared or played on your phone cannot be removed from the list or assigned a different profile. Other games can still be managed without closing Bridge.
 - **System**, **Light**, and **Dark** theme choices are saved on your computer. The app and sign-in result page share the same wordmark.
 - **App updates** can check for new versions automatically. You can turn this off and still use **Check now**. Downloads and installation require your approval and a stopped Bridge connection.
@@ -42,4 +44,4 @@ To start playing, sign in to **Cloud Save** in Arisa32, add your games to Bridge
 
 ## Build checks
 
-Builds and tests passed in CI for Windows x64, Linux x64, macOS Intel and macOS Apple Silicon. Checksums and all seven updater signatures were verified. The Apple Silicon build was cross-compiled on an Intel runner and has not been run on Apple Silicon hardware. Updater installation and individual Linux distributions have not been tested directly. This Bridge release replacement does not change the Arisa32 APK.
+The CI workflow covers builds and tests for Windows x64, Linux x64, macOS Intel and macOS Apple Silicon, along with checksum checks and verification of all seven updater signatures. The Apple Silicon build is cross-compiled on an Intel runner and has not been run on Apple Silicon hardware. Updater installation and individual Linux distributions have not been tested directly. This Bridge release replacement does not change the Arisa32 APK.

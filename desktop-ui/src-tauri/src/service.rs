@@ -1,4 +1,4 @@
-use arisa32_bridge_core::{Config, Connection, Pairing};
+use arisa32_bridge_core::{Config, Connection, Pairing, Startup};
 use serde::Serialize;
 use std::sync::Mutex;
 use tauri::{AppHandle, Emitter, Manager, State};
@@ -9,7 +9,7 @@ use tokio::sync::oneshot;
 pub enum Status {
     #[default]
     Stopped,
-    Starting,
+    Starting(Startup),
     Running,
     Stopping,
     Error(String),
@@ -58,13 +58,19 @@ impl Controller {
             return Err("Bridge is already active".into());
         }
         let (send, receive) = oneshot::channel();
-        self.status = Status::Starting;
+        self.status = Status::Starting(Startup::SigningIn);
         self.cancel = Some(send);
         Ok(receive)
     }
 
+    fn progress(&mut self, progress: Startup) {
+        if matches!(self.status, Status::Starting(_)) {
+            self.status = Status::Starting(progress);
+        }
+    }
+
     fn ready(&mut self, pairing: Pairing) {
-        if matches!(self.status, Status::Starting) {
+        if matches!(self.status, Status::Starting(_)) {
             self.pairing = Some(pairing);
             self.status = Status::Running;
         }
@@ -141,10 +147,22 @@ fn host(app: &AppHandle, config: Config, cancel: oneshot::Receiver<()>) -> Resul
         .build()
         .map_err(|err| err.to_string())?;
     runtime.block_on(async {
-        let session = arisa32_bridge_core::serve(config, |pairing| {
-            app.state::<Service>().lock().unwrap().ready(pairing);
-            let _ = app.emit("bridge-changed", ());
-        });
+        let progress_app = app.clone();
+        let session = arisa32_bridge_core::serve(
+            config,
+            move |progress| {
+                progress_app
+                    .state::<Service>()
+                    .lock()
+                    .unwrap()
+                    .progress(progress);
+                let _ = progress_app.emit("bridge-changed", ());
+            },
+            |pairing| {
+                app.state::<Service>().lock().unwrap().ready(pairing);
+                let _ = app.emit("bridge-changed", ());
+            },
+        );
         tokio::select! {
             biased;
             _ = cancel => Ok(()),
@@ -210,6 +228,8 @@ mod tests {
         assert!(cancel.try_recv().is_ok());
         assert!(service.pairing.is_none());
         assert!(matches!(service.status, Status::Stopping));
+        service.progress(Startup::Connecting);
+        assert!(matches!(service.status, Status::Stopping));
         assert!(service.begin().is_err());
         service.finish(Ok(()));
         assert!(matches!(service.status, Status::Stopped));
@@ -224,7 +244,10 @@ mod tests {
         assert!(matches!(service.status, Status::Error(_)));
         assert!(service.can_edit_config());
         let _second = service.begin().unwrap();
-        assert!(matches!(service.status, Status::Starting));
+        assert!(matches!(
+            service.status,
+            Status::Starting(Startup::SigningIn)
+        ));
         assert!(service.stop(false));
         assert!(matches!(service.status, Status::Stopping));
     }
@@ -234,5 +257,27 @@ mod tests {
         let pixels = qr_pixels(&"A".repeat(40)).unwrap();
         assert_eq!(pixels.len(), pixels.len().isqrt().pow(2));
         assert!(pixels[0] && pixels.iter().any(|p| !p));
+    }
+
+    #[test]
+    fn startup_progress_is_reported_only_while_starting() {
+        let mut service = Controller::default();
+        service.progress(Startup::Connecting);
+        assert!(matches!(service.status, Status::Stopped));
+        let _cancel = service.begin().unwrap();
+        service.progress(Startup::Checking {
+            completed: 1,
+            total: 2,
+            title: "Game".into(),
+        });
+        let status = serde_json::to_value(&service.status).unwrap();
+        assert_eq!(status["phase"], "starting");
+        assert_eq!(status["detail"]["step"], "checking");
+        assert_eq!(status["detail"]["completed"], 1);
+        assert_eq!(status["detail"]["total"], 2);
+        assert_eq!(status["detail"]["title"], "Game");
+        service.finish(Err("scan failed".into()));
+        service.progress(Startup::Connecting);
+        assert!(matches!(service.status, Status::Error(_)));
     }
 }

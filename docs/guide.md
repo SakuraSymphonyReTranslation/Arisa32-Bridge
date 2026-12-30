@@ -45,7 +45,7 @@ Cocokkan **Profil game** dengan [edisi yang Anda miliki](../README.md#game-yang-
 ## Hubungkan HP
 
 1. Sambungkan kedua perangkat ke jaringan rumah yang sama. PC boleh memakai kabel Ethernet dan HP memakai Wi-Fi. Keduanya harus bisa saling menjangkau dalam satu subnet. Login Google memerlukan internet.
-2. Buka **Cloud Save** di Arisa32 dan masuk. Di Bridge, pilih **Masuk dengan Google** dan pilih akun yang sama di browser.
+2. Buka **Cloud Save** di Arisa32 dan masuk. Di Bridge, pilih **Masuk dengan Google** dan pilih akun yang sama di browser. Setelah login berhasil, Bridge memeriksa daftar game dan menampilkan judul yang sedang diperiksa beserta jumlah game yang sudah selesai. Tunggu sampai QR muncul.
 3. Di Arisa32, ketuk **Tambah game** atau **Pilih Folder Game** jika pustaka masih kosong. Pilih **Main dari PC → Pindai QR**. Arahkan kamera ke QR di PC Anda. Jika kamera tidak tersedia, pilih **Tampilkan kode** di PC dan **Ketik kode** di HP. Isi empat kotak, masing-masing empat angka.
 4. Setelah muncul **HP terhubung**, buka **Daftar Game** di HP. Pilih kartu **Remote Play**. Tunggu pemeriksaan berkas dan folder selesai.
 

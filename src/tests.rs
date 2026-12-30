@@ -11,6 +11,71 @@ use std::{
 };
 use tempfile::TempDir;
 
+#[tokio::test]
+async fn startup_opens_sign_in_before_checking_game_files() {
+    use crate::Startup;
+    use std::sync::{Arc, Mutex};
+    let (_temp, game) = fixture();
+    let steps = Arc::new(Mutex::new(Vec::new()));
+    let events = steps.clone();
+    let sign_in = async {
+        assert_eq!(*steps.lock().unwrap(), [Startup::SigningIn]);
+        Ok("signed in")
+    };
+    let (owner, games) = crate::prepare(vec![game.registration], sign_in, move |step| {
+        events.lock().unwrap().push(step);
+    })
+    .await
+    .unwrap();
+    assert_eq!(owner, "signed in");
+    assert_eq!(games.len(), 1);
+    assert_eq!(
+        *steps.lock().unwrap(),
+        [
+            Startup::SigningIn,
+            Startup::Checking {
+                completed: 0,
+                total: 1,
+                title: "Game".into()
+            },
+            Startup::Connecting,
+        ]
+    );
+}
+
+#[tokio::test]
+async fn failed_or_cancelled_sign_in_does_not_scan_games() {
+    use crate::Startup;
+    use std::sync::{Arc, Mutex};
+    let (_temp, mut game) = fixture();
+    game.registration.data = std::env::temp_dir().join("missing-game/AdvData");
+    let steps = Arc::new(Mutex::new(Vec::new()));
+    let events = steps.clone();
+    let error = crate::prepare(
+        vec![game.registration.clone()],
+        async { Err::<(), _>(anyhow::anyhow!("sign-in rejected")) },
+        move |step| events.lock().unwrap().push(step),
+    )
+    .await
+    .err()
+    .unwrap();
+    assert_eq!(error.to_string(), "sign-in rejected");
+    assert_eq!(*steps.lock().unwrap(), [Startup::SigningIn]);
+    steps.lock().unwrap().clear();
+    let events = steps.clone();
+    let pending = crate::prepare(
+        vec![game.registration],
+        std::future::pending::<anyhow::Result<()>>(),
+        move |step| events.lock().unwrap().push(step),
+    );
+    assert!(
+        tokio::time::timeout(std::time::Duration::from_millis(20), pending)
+            .await
+            .is_err()
+    );
+    assert_eq!(*steps.lock().unwrap(), [Startup::SigningIn]);
+}
+
 #[test]
 #[ignore = "checks local patch folders from ARISA32_TEST_CONFIG without borrowing games"]
 fn configured_patch_catalogs() -> anyhow::Result<()> {

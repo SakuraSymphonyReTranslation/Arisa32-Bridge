@@ -40,6 +40,9 @@ const messages = {
     qrOnly: 'Kode manual tidak tersedia. Pindai QR dari HP.',
     limit: 'Daftar ini dapat memuat hingga 32 instalasi game.',
     login: 'Di browser, masuk dengan akun Google yang terhubung ke Cloud Save di HP.',
+    checkingGame: 'Memeriksa game {current} dari {total}…',
+    checkedGames: '{completed} dari {total} game selesai diperiksa',
+    connecting: 'Menyiapkan koneksi HP…',
     failure: 'Periksa pengaturan dan coba lagi.',
   },
   en: {
@@ -80,6 +83,9 @@ const messages = {
     qrOnly: 'Manual code unavailable. Scan the QR with your phone.',
     limit: 'You can add up to 32 game installations.',
     login: 'In your browser, sign in with the Google account connected to Cloud Save on your phone.',
+    checkingGame: 'Checking game {current} of {total}…',
+    checkedGames: '{completed} of {total} games checked',
+    connecting: 'Preparing the phone connection…',
     failure: 'Check your settings and try again.',
   },
 };
@@ -231,9 +237,24 @@ async function refresh() {
   await pairing(connection, current);
   if (current !== revision) return;
   if (phase === 'error') failure(status.detail);
-  else if (changed) report(phase === 'starting' ? t('login') : '');
+  else if (phase === 'starting') startup(status.detail);
+  else if (changed) report('');
+  $('startupProgress').hidden = phase !== 'starting';
   controls();
-  if (phase === 'running' && !document.hidden) timer = setTimeout(() => refresh().catch(failure), 1000);
+  if (['starting', 'running', 'stopping'].includes(phase) && !document.hidden) timer = setTimeout(() => refresh().catch(failure), 1000);
+}
+
+function startup(detail) {
+  const progress = $('startupProgress');
+  const checking = detail?.step === 'checking';
+  progress.style.visibility = checking ? 'visible' : 'hidden';
+  if (!checking) return report(t(detail?.step === 'connecting' ? 'connecting' : 'login'));
+  progress.max = detail.total;
+  progress.value = detail.completed;
+  const counts = template => template.replace('{current}', detail.completed + 1)
+    .replace('{completed}', detail.completed).replace('{total}', detail.total);
+  progress.setAttribute('aria-valuetext', counts(t('checkedGames')));
+  report(counts(t('checkingGame')) + '\n' + detail.title);
 }
 
 function renderGames() {

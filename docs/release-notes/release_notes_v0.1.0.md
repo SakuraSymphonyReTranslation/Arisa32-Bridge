@@ -21,6 +21,8 @@ Windows dan macOS dapat memberi peringatan karena paket belum memakai Authentico
 
 ## Yang diperbarui
 
+- Installer resmi sudah menyertakan pengaturan login Google. Pengguna cukup memilih akun yang sama dengan Cloud Save di HP.
+- Browser login dibuka sebelum pemeriksaan game. Setelah login, bar progres menampilkan judul yang sedang diperiksa dan jumlah game yang selesai, lalu Bridge menyiapkan koneksi HP.
 - Game yang sedang disiapkan atau dimainkan di HP tidak bisa dihapus dari daftar atau diganti profilnya. Game lain tetap bisa dikelola tanpa menutup Bridge.
 - Pilihan tema **Sistem**, **Terang**, dan **Gelap** tersimpan di komputer. Wordmark di aplikasi dan halaman hasil login memakai tampilan yang sama.
 - **Pembaruan aplikasi** bisa memeriksa versi baru secara otomatis. Anda bisa mematikannya dan tetap memakai **Periksa sekarang**. Unduhan dan pemasangan memerlukan persetujuan serta koneksi Bridge yang sudah dihentikan.
@@ -40,4 +42,4 @@ Untuk mulai bermain, masuk ke **Cloud Save** di Arisa32, tambahkan game di Bridg
 
 ## Pemeriksaan build
 
-Build dan tes Windows x64, Linux x64, macOS Intel, serta macOS Apple Silicon lulus di CI. Checksum dan tujuh tanda tangan updater sudah diverifikasi. Build Apple Silicon dikompilasi dari runner Intel dan belum dijalankan pada perangkat Apple Silicon. Pemasangan lewat updater dan berbagai distro Linux belum diuji langsung. APK Arisa32 tidak diubah dalam penggantian rilis Bridge ini.
+Workflow CI mencakup build dan tes Windows x64, Linux x64, macOS Intel, serta macOS Apple Silicon, berikut pemeriksaan checksum dan tujuh tanda tangan updater. Build Apple Silicon dikompilasi dari runner Intel dan belum dijalankan pada perangkat Apple Silicon. Pemasangan lewat updater dan berbagai distro Linux belum diuji langsung. APK Arisa32 tidak diubah dalam penggantian rilis Bridge ini.

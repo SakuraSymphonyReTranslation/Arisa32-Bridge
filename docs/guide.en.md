@@ -45,7 +45,7 @@ Match **Game profile** to [your edition](../README.en.md#supported-games). If yo
 ## Connect your phone
 
 1. Use the same home network. Your PC can use Ethernet and your phone can use Wi-Fi. Both devices must be able to reach each other on the same subnet. Google sign-in needs internet access.
-2. Sign in to **Cloud Save** in Arisa32. In Bridge, select **Sign in with Google** and choose the same account in your browser.
+2. Sign in to **Cloud Save** in Arisa32. In Bridge, select **Sign in with Google** and choose the same account in your browser. After sign-in, Bridge checks the game list and shows the current title and the number of games checked. Wait for the QR code to appear.
 3. On your phone, tap **Add game** or **Select Game Folder** if the library is empty. Choose **Play from PC → Scan QR**. Point the camera at your own computer. If you cannot use the camera, select **Show code** on the computer and **Enter code** on the phone. Enter four digits in each of the four boxes.
 4. When Bridge shows **Phone connected**, open **Game Library** on your phone. Choose a **Remote Play** card and wait for the file and folder checks to finish.
 

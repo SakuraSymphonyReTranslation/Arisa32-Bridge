@@ -157,10 +157,20 @@ fn reindex(
     previous: &[Arc<Catalog>],
     active: Option<&Arc<Catalog>>,
 ) -> Result<Vec<Arc<Catalog>>> {
+    reindex_with_progress(entries, previous, active, |_, _| {})
+}
+
+fn reindex_with_progress(
+    entries: Vec<Game>,
+    previous: &[Arc<Catalog>],
+    active: Option<&Arc<Catalog>>,
+    checking: impl Fn(usize, &Game),
+) -> Result<Vec<Arc<Catalog>>> {
     ensure!(entries.len() <= 32, "choose up to 32 games");
     let mut games = Vec::new();
     let mut ids = std::collections::HashSet::new();
     for (i, g) in entries.into_iter().enumerate() {
+        checking(i, &g);
         let item = match active.filter(|item| item.registration == g) {
             Some(held) => held.clone(),
             None => {
@@ -211,7 +221,50 @@ impl Config {
     }
 }
 
-pub async fn serve(mut c: Config, ready: impl FnOnce(Pairing)) -> Result<()> {
+#[derive(Clone, Debug, PartialEq, serde::Serialize)]
+#[serde(tag = "step", rename_all = "snake_case")]
+pub enum Startup {
+    SigningIn,
+    Checking {
+        completed: usize,
+        total: usize,
+        title: String,
+    },
+    Connecting,
+}
+
+async fn prepare<T>(
+    entries: Vec<Game>,
+    sign_in: impl std::future::Future<Output = Result<T>>,
+    progress: impl Fn(Startup) + Send + 'static,
+) -> Result<(T, Vec<Arc<Catalog>>)> {
+    ensure!(
+        !entries.is_empty() && entries.len() <= 32,
+        "choose 1-32 games"
+    );
+    progress(Startup::SigningIn);
+    let owner = sign_in.await?;
+    let games = tokio::task::spawn_blocking(move || {
+        let total = entries.len();
+        let games = reindex_with_progress(entries, &[], None, |completed, game| {
+            progress(Startup::Checking {
+                completed,
+                total,
+                title: game.name.clone(),
+            });
+        })?;
+        progress(Startup::Connecting);
+        Ok::<_, anyhow::Error>(games)
+    })
+    .await??;
+    Ok((owner, games))
+}
+
+pub async fn serve(
+    mut c: Config,
+    progress: impl Fn(Startup) + Send + 'static,
+    ready: impl FnOnce(Pairing),
+) -> Result<()> {
     c.apply_google_defaults(PathBuf::new(), WEB_CLIENT.to_owned());
     ensure!(c.web_client == WEB_CLIENT, "invalid Web OAuth ID");
     let network = networks()?
@@ -220,8 +273,12 @@ pub async fn serve(mut c: Config, ready: impl FnOnce(Pairing)) -> Result<()> {
             c.pc.is_none_or(|ip| ip == n.pc) && c.phone.is_none_or(|ip| same_lan(n.pc, ip, n.mask))
         })
         .context("no local network")?;
-    let games = tokio::task::spawn_blocking(move || index(c.games)).await??;
-    let owner = google::Owner::sign_in(&c.desktop_json, c.web_client).await?;
+    let (owner, games) = prepare(
+        c.games,
+        google::Owner::sign_in(&c.desktop_json, c.web_client),
+        progress,
+    )
+    .await?;
     let (config, pin) = tls(network.pc).await?;
     let addr = SocketAddr::from((network.pc, 32432));
     let listener = std::net::TcpListener::bind(addr).context("cannot listen on local network")?;
