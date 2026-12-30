@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
+node check-google.cjs
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-${TMPDIR:-/tmp}/arisa32-desktop-$(id -u)}"
 case "$(uname -s)" in
   Linux)  bundles=deb,rpm,appimage ;;

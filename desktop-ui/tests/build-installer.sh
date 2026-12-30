@@ -15,6 +15,8 @@ chmod +x "$temporary/tauri" "$temporary/uname"
 export PATH="$temporary:$PATH"
 export TAURI_CLI="$temporary/tauri"
 export CARGO_TARGET_DIR="$temporary/target"
+export ARISA32_GOOGLE_DESKTOP_CLIENT_SECRET=desktop-test-configuration
+export ARISA32_ALLOW_UNCONFIGURED_GOOGLE=
 export TEST_UNAME=Darwin
 export TAURI_SIGNING_PRIVATE_KEY=test-placeholder
 export TAURI_BUILD_TARGET=

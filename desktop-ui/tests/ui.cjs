@@ -69,7 +69,7 @@ async function main() {
             case 'platform': return [true, false];
             case 'load_config': return structuredClone(test.config);
             case 'lan_networks': return [{pc: '192.168.100.4', name: 'Test network'}];
-            case 'bridge_status': return [{phase: test.phase}, test.phase === 'running' ? {state: 'connected', game: test.active ? 0 : null, title: test.active?.name, in_use: test.active, preparing: test.preparing} : null];
+            case 'bridge_status': return [{phase: test.phase, detail: test.loginError}, test.phase === 'running' ? {state: 'connected', game: test.active ? 0 : null, title: test.active?.name, in_use: test.active, preparing: test.preparing} : null];
             case 'update_games':
               if (test.startOnApply) {test.active = test.startOnApply; test.preparing = true; test.startOnApply = null;}
               if (test.active && !args.games.some(game => JSON.stringify(game) === JSON.stringify(test.active))) throw 'game in use';
@@ -263,8 +263,38 @@ async function main() {
       await login.screenshot({path: path.join(output, 'login-' + theme + '.png'), fullPage: true});
       await login.close();
     }
-    assert.deepEqual(errors, []);
     checks.push('Login result renders in both themes with the shared wordmark and no scripts. No page errors.');
+
+    for (const language of ['id', 'en']) {
+      await page.locator('#language').selectOption(language);
+      for (const theme of ['light', 'dark']) {
+        await page.locator('#theme').selectOption(theme);
+        for (const [detail, expected] of [
+          ['Google desktop login is not configured in this build', language === 'id' ? 'Konfigurasi login Google belum disertakan' : 'This Bridge package is missing'],
+          ['Google rejected desktop OAuth client', 'GOOGLE_CLIENT_REJECTED'],
+        ]) {
+          await page.evaluate(detail => {
+            test.phase = 'error'; test.loginError = detail; test.listeners['bridge-changed']();
+          }, detail);
+          await page.waitForFunction(expected => document.getElementById('message').textContent.includes(expected), expected);
+          assert.equal(await page.locator('#message').evaluate(element => element.classList.contains('error')), true);
+          assert.equal((await page.locator('#message').textContent()).includes('JSON'), false);
+          assert.equal(await page.locator('#desktop').inputValue(), '');
+          await page.locator('#start:not(:disabled)').waitFor();
+          await page.setViewportSize({width: 470, height: 460});
+          assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+          await page.setViewportSize({width: 850, height: 670});
+        }
+        await page.screenshot({path: path.join(output, 'google-error-' + language + '-' + theme + '.png'), fullPage: true});
+      }
+    }
+    await page.locator('#start').click();
+    await page.waitForFunction(() => test.phase === 'starting');
+    assert.equal(await page.locator('#message').evaluate(element => element.classList.contains('error')), false);
+    await page.locator('#stop').click();
+    await page.locator('#start:not(:disabled)').waitFor();
+    checks.push('Google configuration errors explain the package problem in Indonesian and English, fit both themes and the minimum window size, keep JSON optional and allow retry.');
+    assert.deepEqual(errors, []);
     await fs.writeFile(path.join(output, 'results.json'), JSON.stringify({checks, contrasts}, null, 2));
     console.log(checks.map(check => 'PASS ' + check).join('\n'));
     console.log('Evidence ' + output);

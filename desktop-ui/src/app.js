@@ -9,7 +9,7 @@ const messages = {
     lan: 'Gunakan jaringan rumah yang sama. PC boleh pakai kabel LAN dan HP pakai Wi-Fi. Masuk ke Cloud Save di Arisa32, lalu gunakan akun Google yang sama di PC.',
     pc: 'Jaringan PC', phone: 'Batasi ke IP HP tertentu (opsional)', desktop: 'JSON Desktop (opsional)',
     auto: 'Otomatis', advanced: 'Pengaturan lanjutan', developer: 'Konfigurasi Google untuk pengembang',
-    googleHelp: 'Bridge memakai konfigurasi Google di PC ini. Jika belum disiapkan, pilih file JSON klien Desktop Arisa32 Bridge.',
+    googleHelp: 'Kosongkan kolom ini untuk memakai konfigurasi login bawaan. Pilihan file JSON hanya untuk pengembang.',
     available: 'Jaringan terdeteksi', offline: 'Sambungkan PC ke Wi-Fi atau kabel jaringan rumah.', retry: 'Periksa jaringan lagi',
     waiting: 'Pindai QR di HP', scan: 'Di Arisa32, pilih Tambah game, Main dari PC, lalu Pindai QR atau Ketik kode.\n\nArisa32 memakai akun Cloud Save. Jangan bagikan kode ini.',
     renew: 'Kode baru', expires: 'Kode berlaku selama', authorizing: 'Memeriksa akun Cloud Save…',
@@ -35,7 +35,8 @@ const messages = {
     badAddress: 'Periksa jaringan PC atau kosongkan batas IP HP untuk memakai deteksi otomatis.',
     missingOAuth: 'Periksa konfigurasi Google untuk Arisa32 Bridge di PC ini.',
     badDesktop: 'Pilih file JSON klien Desktop Arisa32 Bridge yang sesuai.',
-    rejectedClient: 'Google menolak login PC. Di Pengaturan lanjutan, periksa file JSON Desktop di bagian Konfigurasi Google.',
+    unconfiguredGoogle: 'Konfigurasi login Google belum disertakan dalam paket Bridge ini. Minta build yang sudah diperbaiki dari pengembang.',
+    rejectedClient: 'Google menolak konfigurasi login Bridge. Laporkan kode GOOGLE_CLIENT_REJECTED kepada pengembang.',
     qrOnly: 'Kode manual tidak tersedia. Pindai QR dari HP.',
     limit: 'Daftar ini dapat memuat hingga 32 instalasi game.',
     login: 'Di browser, masuk dengan akun Google yang terhubung ke Cloud Save di HP.',
@@ -48,7 +49,7 @@ const messages = {
     lan: 'Use the same home network. Your PC can use Ethernet while your phone uses Wi-Fi. Sign in to Cloud Save in Arisa32, then use the same Google account on this PC.',
     pc: 'PC network', phone: 'Restrict to this phone IP (optional)', desktop: 'Desktop JSON (optional)',
     auto: 'Automatic', advanced: 'Advanced settings', developer: 'Google settings for developers',
-    googleHelp: 'Bridge uses the Google settings on this PC. If they are missing, select the Arisa32 Bridge Desktop client JSON file.',
+    googleHelp: 'Leave this field empty to use the built-in sign-in configuration. The JSON file option is for developers.',
     available: 'Network detected', offline: 'Connect this PC to your home Wi-Fi or Ethernet.', retry: 'Check network again',
     waiting: 'Scan with your phone', scan: 'In Arisa32, select Add game, Play from PC, then Scan QR or Enter code.\n\nArisa32 uses your Cloud Save account. Keep this code private.',
     renew: 'New code', expires: 'Code expires in', authorizing: 'Checking your Cloud Save account…',
@@ -74,7 +75,8 @@ const messages = {
     badAddress: 'Check the selected PC network or clear the optional phone IP restriction.',
     missingOAuth: 'Check the Google settings for Arisa32 Bridge on this PC.',
     badDesktop: 'Select the matching Arisa32 Bridge Desktop client JSON file.',
-    rejectedClient: 'Google rejected PC sign-in. Check the Desktop JSON under Advanced settings, Google settings for developers.',
+    unconfiguredGoogle: 'This Bridge package is missing its Google sign-in configuration. Ask the developer for a corrected build.',
+    rejectedClient: 'Google rejected the Bridge sign-in configuration. Report GOOGLE_CLIENT_REJECTED to the developer.',
     qrOnly: 'Manual code unavailable. Scan the QR with your phone.',
     limit: 'You can add up to 32 game installations.',
     login: 'In your browser, sign in with the Google account connected to Cloud Save on your phone.',
@@ -107,6 +109,7 @@ function failure(error) {
   const detail = String(error);
   if (detail === 'game in use') return report(t('inUse'), true);
   if (detail.includes('no local network')) return report(t('badAddress'), true);
+  if (detail.includes('Google desktop login is not configured in this build')) return report(t('unconfiguredGoogle'), true);
   if (detail.includes('rejected desktop OAuth')) return report(t('rejectedClient'), true);
   if (detail.includes('desktop OAuth JSON')) return report(t('badDesktop'), true);
   if (detail.includes('googleapis.com') || detail.includes('cannot open browser')) {

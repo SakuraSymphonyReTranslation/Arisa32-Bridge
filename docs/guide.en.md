@@ -77,6 +77,7 @@ Save before choosing **Disconnect**. If the connection drops, Remote Play cards 
 
 | Symptom | What to try |
 | --- | --- |
+| Google rejects PC sign-in or the sign-in configuration is missing | This happens during Bridge sign-in. Contact the developer with the message shown. Users do not need to create a Google client or share JSON files. Changing the phone IP does not fix the sign-in configuration. |
 | Your phone cannot find the PC | Use your main home Wi-Fi. Guest networks can isolate devices. If you have several adapters, select the one connected to your router under **Advanced settings → PC network**. |
 | Bridge rejects a code | Check that both devices use the same Google account. Select **New code** and scan again. Keep codes and sign-in files private. |
 | Connected but no games appear | Check the profiles and game list in Bridge. Select **Apply changes** and wait in the phone library. |

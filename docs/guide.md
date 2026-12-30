@@ -77,6 +77,7 @@ Simpan sebelum memilih **Akhiri koneksi**. Jika koneksi terputus, kartu Remote P
 
 | Gejala | Yang bisa Anda coba |
 | --- | --- |
+| Google menolak login PC atau konfigurasi login belum tersedia | Ini terjadi pada tahap login Bridge. Hubungi pengembang dengan pesan error yang tampil. Pengguna tidak perlu membuat klien Google atau membagikan file JSON. Mengganti IP HP tidak memperbaiki konfigurasi login. |
 | HP tidak menemukan PC | Pakai Wi-Fi utama di rumah. Hindari jaringan tamu yang memisahkan perangkat. Jika ada beberapa adaptor, pilih yang terhubung ke router di **Pengaturan lanjutan → Jaringan PC**. |
 | Kode ditolak | Pastikan kedua perangkat memakai akun Google yang sama. Pilih **Kode baru** lalu pindai ulang. Jangan bagikan kode atau berkas login. |
 | HP terhubung tetapi game belum muncul | Di Bridge, periksa profil dan daftar game, lalu **Terapkan perubahan**. Tunggu di pustaka HP. |

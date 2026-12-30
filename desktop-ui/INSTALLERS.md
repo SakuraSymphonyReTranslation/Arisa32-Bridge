@@ -16,7 +16,11 @@ Dari folder utama, jalankan perintah sesuai komputer Anda. Skrip mencetak lokasi
 | macOS | `bash desktop-ui/build-installer.sh` | APP dan DMG sesuai prosesor |
 | Linux x64 | `bash desktop-ui/build-installer.sh` | DEB, RPM dan AppImage |
 
-Inti Rust ditautkan langsung ke aplikasi Tauri. Build tidak memerlukan akun Google, berkas OAuth, atau salinan game. Jangan menyertakan konfigurasi pribadi saat membagikan hasil build. [Alur GitHub Actions](../.github/workflows/desktop.yml) memuat dependensi, pengujian, dan langkah pembuatan paket.
+Inti Rust ditautkan langsung ke aplikasi Tauri. Tes Rust tidak memerlukan akun Google atau salinan game. Installer yang dibagikan harus menyertakan konfigurasi klien Google Desktop Arisa32 Bridge agar pengguna bisa masuk tanpa file JSON sendiri. Sebelum menjalankan skrip paket, pengelola mengisi variabel lingkungan `ARISA32_GOOGLE_DESKTOP_CLIENT_SECRET` dari klien Desktop yang sesuai dengan ID di `src/google.rs`. GitHub Actions membaca nilai itu dari secret dengan nama yang sama. Skrip menghentikan build jika konfigurasi belum ada.
+
+Google meminta parameter `client_secret` pada [pertukaran kode aplikasi Desktop](https://developers.google.com/identity/protocols/oauth2/native-app#exchange-authorization-code). Nilai klien Desktop yang disertakan dalam aplikasi native tidak dapat dianggap sebagai rahasia yang hanya diketahui server. Bridge tetap memakai PKCE, state, nonce, verifikasi ID token dan akun yang sama dengan Cloud Save. Jangan memakai secret klien Web, kunci service account, token pengguna, atau berkas pengaturan pribadi untuk variabel ini. Jangan mencetak nilainya atau memasukkan JSON ke repositori.
+
+Untuk membuat installer pengembangan tanpa login bawaan, isi `ARISA32_ALLOW_UNCONFIGURED_GOOGLE=1` secara eksplisit. Paket itu hanya untuk pengujian. Login akan menampilkan petunjuk jika tidak ada konfigurasi, atau pengembang dapat memilih JSON Desktop melalui Pengaturan lanjutan. Build pull request memakai mode pengujian ini tanpa akses ke secret proyek. [Alur GitHub Actions](../.github/workflows/desktop.yml) memuat dependensi, pengujian, dan langkah pembuatan paket.
 
 CI membuat paket Apple Silicon dari runner Mac Intel melalui target `aarch64-apple-darwin`. Arsitektur kedua paket Mac diperiksa dengan `lipo`, sedangkan tes Rust berjalan pada host Intel. Untuk membuat paket ARM di Mac Intel, pasang target dengan `rustup target add aarch64-apple-darwin`, lalu jalankan `TAURI_BUILD_TARGET=aarch64-apple-darwin bash desktop-ui/build-installer.sh`.
 
@@ -40,7 +44,11 @@ Run the matching command from the repository root. The script prints its output 
 | macOS | `bash desktop-ui/build-installer.sh` | APP and DMG for the host processor |
 | Linux x64 | `bash desktop-ui/build-installer.sh` | DEB, RPM and AppImage |
 
-Tauri links the Rust core into the app. Building requires no Google account, OAuth files or games. Keep personal configuration out of distributed packages. The [GitHub Actions workflow](../.github/workflows/desktop.yml) lists dependencies, tests and packaging steps.
+Tauri links the Rust core into the app. Rust tests need no Google account or games. Distributed installers must include the Arisa32 Bridge Google Desktop client configuration so users can sign in without supplying their own JSON file. Before running a package script, maintainers set `ARISA32_GOOGLE_DESKTOP_CLIENT_SECRET` from the Desktop client matching the ID in `src/google.rs`. GitHub Actions reads the value from a secret with the same name. Package scripts stop if it is missing.
+
+Google requires `client_secret` when [exchanging a Desktop authorization code](https://developers.google.com/identity/protocols/oauth2/native-app#exchange-authorization-code). A Desktop client value distributed in a native app cannot be treated as a server-only secret. Bridge still uses PKCE, state, nonce, ID token verification and the same account as Cloud Save. Do not supply a Web client secret, service account key, user token or personal settings file in this variable. Keep the value out of logs and JSON files out of the repository.
+
+For a development installer without built-in sign-in, explicitly set `ARISA32_ALLOW_UNCONFIGURED_GOOGLE=1`. This package is for tests only. Sign-in reports missing configuration, or a developer can select a Desktop JSON under Advanced settings. Pull request builds use this testing mode without project secrets. The [GitHub Actions workflow](../.github/workflows/desktop.yml) lists dependencies, tests and packaging steps.
 
 CI cross-compiles Apple Silicon packages on an Intel Mac using `aarch64-apple-darwin`. It checks both Mac package architectures with `lipo`, while Rust tests run on the Intel host. To build ARM packages on an Intel Mac, run `rustup target add aarch64-apple-darwin`, then `TAURI_BUILD_TARGET=aarch64-apple-darwin bash desktop-ui/build-installer.sh`.
 
@@ -57,5 +65,8 @@ When a stable release is published with a tag matching the configured version, t
 ```sh
 cargo test --locked --lib
 cargo test --locked --manifest-path desktop-ui/src-tauri/Cargo.toml
+node desktop-ui/tests/google-config.cjs
 bash desktop-ui/tests/build-installer.sh
 ```
+
+On Windows, run `.\desktop-ui\tests\build-installer.ps1` to check installer arguments and temporary configuration cleanup.

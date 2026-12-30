@@ -39,10 +39,19 @@ pub const WEB_CLIENT: &str =
     "330590725602-qos8hna04tam3d80fihas0brmc896sp5.apps.googleusercontent.com";
 
 fn desktop_credentials(path: &Path) -> Result<Desktop> {
+    desktop_credentials_with_secret(path, option_env!("ARISA32_GOOGLE_DESKTOP_CLIENT_SECRET"))
+}
+
+fn desktop_credentials_with_secret(path: &Path, packaged_secret: Option<&str>) -> Result<Desktop> {
     if path.as_os_str().is_empty() {
+        let secret = packaged_secret.unwrap_or_default().trim();
+        ensure!(
+            !secret.is_empty(),
+            "Google desktop login is not configured in this build"
+        );
         return Ok(Desktop {
             client_id: DESKTOP_ID.to_owned(),
-            client_secret: String::new(),
+            client_secret: secret.to_owned(),
         });
     }
     ensure!(
@@ -70,17 +79,14 @@ impl Desktop {
         verifier: &'a str,
         redirect: &'a str,
     ) -> Vec<(&'static str, &'a str)> {
-        let mut fields = vec![
+        vec![
             ("client_id", self.client_id.as_str()),
+            ("client_secret", self.client_secret.as_str()),
             ("code", code),
             ("code_verifier", verifier),
             ("redirect_uri", redirect),
             ("grant_type", "authorization_code"),
-        ];
-        if !self.client_secret.is_empty() {
-            fields.push(("client_secret", &self.client_secret));
-        }
-        fields
+        ]
     }
 }
 
@@ -88,7 +94,10 @@ pub fn check_google(path: &Path, audience: &str) -> Result<()> {
     if !audience.is_empty() {
         ensure!(audience == WEB_CLIENT, "invalid Web OAuth ID");
     }
-    desktop_credentials(path).map(|_| ())
+    if !path.as_os_str().is_empty() {
+        desktop_credentials(path)?;
+    }
+    Ok(())
 }
 
 #[derive(Deserialize)]
@@ -453,12 +462,78 @@ mod tests {
     }
 
     #[test]
-    fn public_login_uses_desktop_id_and_pkce_without_local_files() {
-        let desktop = desktop_credentials(Path::new("")).unwrap();
+    fn packaged_login_uses_desktop_configuration_and_pkce_without_local_files() {
+        let desktop =
+            desktop_credentials_with_secret(Path::new(""), Some("desktop-fixture")).unwrap();
         let fields = desktop.exchange_fields("code", "verifier", "redirect");
         assert!(fields.contains(&("client_id", DESKTOP_ID)));
+        assert!(fields.contains(&("client_secret", "desktop-fixture")));
         assert!(fields.contains(&("code_verifier", "verifier")));
-        assert!(!fields.iter().any(|(name, _)| *name == "client_secret"));
+        assert!(fields.contains(&("redirect_uri", "redirect")));
+        assert!(fields.contains(&("grant_type", "authorization_code")));
+    }
+
+    #[test]
+    fn missing_packaged_configuration_stops_before_opening_a_browser() {
+        for secret in [None, Some(""), Some(" \n\t")] {
+            let error = desktop_credentials_with_secret(Path::new(""), secret)
+                .err()
+                .expect("missing configuration must fail");
+            assert_eq!(
+                error.to_string(),
+                "Google desktop login is not configured in this build"
+            );
+        }
+    }
+
+    #[test]
+    fn compiled_login_configuration_matches_build_environment() {
+        let configured = option_env!("ARISA32_GOOGLE_DESKTOP_CLIENT_SECRET")
+            .is_some_and(|secret| !secret.trim().is_empty());
+        let desktop = desktop_credentials(Path::new(""));
+        assert_eq!(desktop.is_ok(), configured);
+        if let Ok(desktop) = desktop {
+            assert!(desktop.client_id == DESKTOP_ID);
+            assert!(!desktop.client_secret.trim().is_empty());
+        }
+    }
+
+    #[tokio::test]
+    #[ignore = "Contacts Google with an invalid authorization code to check the packaged Desktop client"]
+    async fn packaged_desktop_token_endpoint_accepts_client_configuration() {
+        let desktop = desktop_credentials(Path::new("")).unwrap();
+        let response = reqwest::Client::builder()
+            .https_only(true)
+            .redirect(reqwest::redirect::Policy::none())
+            .timeout(Duration::from_secs(20))
+            .build()
+            .unwrap()
+            .post("https://oauth2.googleapis.com/token")
+            .form(&desktop.exchange_fields(
+                "arisa32-diagnostic-invalid-code",
+                &random(),
+                "http://127.0.0.1:49152/",
+            ))
+            .send()
+            .await
+            .unwrap();
+        assert!(response.status().is_client_error());
+        let body = response.json::<serde_json::Value>().await.unwrap();
+        assert!(body["error"] == "invalid_grant");
+    }
+
+    #[test]
+    fn optional_desktop_file_overrides_packaged_configuration_without_fallback_on_error() {
+        let folder = tempfile::tempdir().unwrap();
+        let file = folder.path().join("desktop.json");
+        let json = serde_json::json!({"installed":{"client_id":DESKTOP_ID,"client_secret":"file-fixture"}});
+        fs::write(&file, json.to_string()).unwrap();
+        for secret in [None, Some("packaged-fixture")] {
+            let desktop = desktop_credentials_with_secret(&file, secret).unwrap();
+            assert!(desktop.client_secret == "file-fixture");
+        }
+        fs::write(&file, b"invalid JSON").unwrap();
+        assert!(desktop_credentials_with_secret(&file, Some("packaged-fixture")).is_err());
     }
 
     #[test]

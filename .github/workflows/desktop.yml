@@ -35,6 +35,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Check Google Desktop sign-in configuration
+        env:
+          ARISA32_GOOGLE_DESKTOP_CLIENT_SECRET: ${{ github.event_name != 'pull_request' && secrets.ARISA32_GOOGLE_DESKTOP_CLIENT_SECRET || '' }}
+          ARISA32_ALLOW_UNCONFIGURED_GOOGLE: ${{ github.event_name == 'pull_request' && '1' || '' }}
+        run: node desktop-ui/check-google.cjs
       - name: Install Linux build dependencies
         if: runner.os == 'Linux'
         run: |
@@ -60,9 +65,14 @@ jobs:
         run: cargo test --release --locked --manifest-path desktop-ui/src-tauri/Cargo.toml
       - name: Test updater manifest generation
         run: node desktop-ui/tests/update-manifest.cjs
+      - name: Test Google configuration check
+        run: node desktop-ui/tests/google-config.cjs
       - name: Test package build script
         if: runner.os != 'Windows'
         run: bash desktop-ui/tests/build-installer.sh
+      - name: Test Windows package build script
+        if: runner.os == 'Windows'
+        run: ./desktop-ui/tests/build-installer.ps1
       - name: Test themes and game management UI
         if: runner.os == 'Windows'
         shell: pwsh
@@ -75,11 +85,15 @@ jobs:
       - name: Build Windows installers
         if: runner.os == 'Windows'
         env:
+          ARISA32_GOOGLE_DESKTOP_CLIENT_SECRET: ${{ github.event_name != 'pull_request' && secrets.ARISA32_GOOGLE_DESKTOP_CLIENT_SECRET || '' }}
+          ARISA32_ALLOW_UNCONFIGURED_GOOGLE: ${{ github.event_name == 'pull_request' && '1' || '' }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ github.event_name != 'pull_request' && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
         run: ./desktop-ui/build-installer.ps1 -TauriCli "$env:RUNNER_TEMP/cli/node_modules/.bin/tauri.cmd"
       - name: Build macOS or Linux packages
         if: runner.os != 'Windows'
         env:
+          ARISA32_GOOGLE_DESKTOP_CLIENT_SECRET: ${{ github.event_name != 'pull_request' && secrets.ARISA32_GOOGLE_DESKTOP_CLIENT_SECRET || '' }}
+          ARISA32_ALLOW_UNCONFIGURED_GOOGLE: ${{ github.event_name == 'pull_request' && '1' || '' }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ github.event_name != 'pull_request' && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
           APPIMAGE_EXTRACT_AND_RUN: '1'
           NO_STRIP: 'true'
