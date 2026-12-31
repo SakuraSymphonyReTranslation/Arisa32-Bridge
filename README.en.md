@@ -58,15 +58,16 @@ Older builds need one manual installation to gain this feature. The replacement 
 
 ## Supported games
 
-Bridge recognizes **17 profiles**. You can add up to **32 installations** from this list. Supply your own copies of the games.
+Bridge recognizes **23 profiles**. You can add up to **32 installations** from this list. Supply your own copies of the games.
 
 | Series | Profiles |
 | --- | --- |
-| D.C. | Plus Communication, White Season, Summer Vacation |
-| D.C. II | Plus Communication, Spring Celebration, To You, Fall in Love, Dearest Marriage |
+| D.C. | Plus Communication, White Season, Summer Vacation, After Seasons, Onsen Hen |
+| D.C. II | Plus Communication, Spring Celebration, To You, Fall in Love, Dearest Marriage, Featuring Yun2! |
 | D.C. III | Platinum Partner, With You, Dream Days |
 | D.C.4 | D.C.4, Plus Harmony |
 | Dal Segno | Dal Segno, Steam 18+, All Ages, Dal Segno in Future |
+| Collab / Alt | C.D. Christmas Days \~Circus Disc Christmas Days\~, Circus Disk Christmas Days 2, T.P. Sakura \~Time Paladin Sakura\~ |
 
 [Local play on Android](https://github.com/SakuraSymphonyReTranslation/arisa32/blob/main/README.en.md#supported-games) supports additional titles. Language options depend on the edition and [patches on your computer](docs/guide.en.md#choose-a-game-language).
 

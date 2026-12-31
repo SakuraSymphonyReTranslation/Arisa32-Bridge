@@ -139,6 +139,7 @@ fn profile_for(exe: &str) -> Option<&'static str> {
     let stem = lower.strip_suffix(".exe")?;
     let id = match stem {
         "dcpcdvd" => "dcpc",
+        "dcasdvd" => "dcas",
         "dc2scdvd" => "dc2sc",
         "dc4phdl" => "dc4ph",
         "dsao" => "dal_segno",
@@ -167,6 +168,13 @@ mod tests {
     fn suggests_known_exes_but_never_guesses_an_edition() {
         assert_eq!(profile_for("DC4PHDL.EXE"), Some("dc4ph"));
         assert_eq!(profile_for("DCSV.exe"), Some("dcsv"));
+        assert_eq!(profile_for("DCAS.exe"), Some("dcas"));
+        assert_eq!(profile_for("DCASLauncher.exe"), Some("dcas"));
+        assert_eq!(profile_for("DCOnsen.exe"), Some("dconsen"));
+        assert_eq!(profile_for("DC2FY.exe"), Some("dc2fy"));
+        assert_eq!(profile_for("CDCD.exe"), Some("cdcd"));
+        assert_eq!(profile_for("CDCD2.exe"), Some("cdcd2"));
+        assert_eq!(profile_for("TPSakura.exe"), Some("tpsakura"));
         assert_eq!(profile_for("DC2SCLauncher.exe"), Some("dc2sc"));
         for exe in ["DST.exe", "dc3r.exe", "custom.exe", "dc4.ini"] {
             assert_eq!(profile_for(exe), None);

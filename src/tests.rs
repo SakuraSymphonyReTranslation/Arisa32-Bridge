@@ -259,6 +259,27 @@ fn language_packs_follow_the_same_rules_for_every_registered_profile() {
 }
 
 #[test]
+fn dcas_profile_indexes_classic_scripts_and_language_patches() {
+    let (temp, base) = fixture();
+    let root = temp.path().join("game");
+    let main_script = [0, 0, 0, 0, 0x69, 0x4e, 0, 0, 0];
+    fs::remove_file(root.join("AdvData/MES/main.mes")).unwrap();
+    fs::write(root.join("AdvData/MES/MAIN.mes"), main_script).unwrap();
+    fs::write(root.join("AdvData/MES/as_00_main.mes"), main_script).unwrap();
+    fs::create_dir_all(root.join("id_Data/MES")).unwrap();
+    fs::create_dir_all(root.join("eng_data/MES")).unwrap();
+    fs::write(root.join("id_Data/MES/as_00_main.mes"), main_script).unwrap();
+    fs::write(root.join("eng_data/MES/as_00_main.mes"), main_script).unwrap();
+
+    let mut reg = base.registration;
+    reg.profile = "dcas".into();
+    let game = Catalog::open(reg).unwrap();
+    assert_eq!(game.profile, "dcas");
+    assert_eq!(game.patches, ["en", "id"]);
+    assert_eq!(game.save_id("owner").len(), 64);
+}
+
+#[test]
 fn a_pack_inside_id_data_uses_the_same_virtual_path_as_a_direct_pack() {
     let (temp, base) = fixture();
     let root = temp.path().join("game/id_Data");

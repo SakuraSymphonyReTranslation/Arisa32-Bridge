@@ -58,15 +58,16 @@ Build lama perlu dipasang ulang secara manual satu kali untuk memperoleh fitur i
 
 ## Game yang bisa dibagikan
 
-Bridge mengenali **17 profil**. Anda bisa menambahkan hingga **32 instalasi** dari daftar ini. Sediakan sendiri salinan game yang Anda miliki.
+Bridge mengenali **23 profil**. Anda bisa menambahkan hingga **32 instalasi** dari daftar ini. Sediakan sendiri salinan game yang Anda miliki.
 
 | Seri | Profil |
 | --- | --- |
-| D.C. | Plus Communication, White Season, Summer Vacation |
-| D.C. II | Plus Communication, Spring Celebration, To You, Fall in Love, Dearest Marriage |
+| D.C. | Plus Communication, White Season, Summer Vacation, After Seasons, Onsen Hen |
+| D.C. II | Plus Communication, Spring Celebration, To You, Fall in Love, Dearest Marriage, Featuring Yun2! |
 | D.C. III | Platinum Partner, With You, Dream Days |
 | D.C.4 | D.C.4, Plus Harmony |
 | Dal Segno | Dal Segno, Steam 18+, All Ages, Dal Segno in Future |
+| Collab / Alt | C.D. Christmas Days \~Circus Disc Christmas Days\~, Circus Disk Christmas Days 2, T.P. Sakura \~Time Paladin Sakura\~ |
 
 [Daftar game lokal di Android](https://github.com/SakuraSymphonyReTranslation/arisa32#game-yang-didukung) lebih luas. Pilihan bahasa mengikuti edisi dan [patch yang ada di PC](docs/guide.md#pilih-bahasa-game).
 
