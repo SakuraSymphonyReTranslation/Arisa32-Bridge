@@ -383,6 +383,49 @@ fn registered_profiles_and_save_namespaces() {
 }
 
 #[test]
+fn unavailable_profiles_are_rejected_before_opening_an_installation() {
+    for profile in crate::PROFILE_CATALOG
+        .iter()
+        .filter(|p| p.remote_play_policy == "deny")
+    {
+        let registration = Game {
+            data: std::env::temp_dir().join("missing-arisa32-fr4-installation/AdvData"),
+            name: "Preserved custom name".into(),
+            profile: profile.id.into(),
+            executable: "test.exe".into(),
+        };
+        let error = Catalog::open(registration).err().unwrap().to_string();
+        assert!(error.contains(profile.display_name), "{error}");
+        assert!(error.contains("native save format"), "{error}");
+    }
+}
+
+#[test]
+fn unavailable_legacy_profiles_remain_in_the_saved_configuration() {
+    for profile in ["dconsen", "dc2fy", "cdcd", "cdcd2", "tpsakura"] {
+        let temp = tempfile::tempdir().unwrap();
+        let path = temp.path().join("bridge.json");
+        let value = serde_json::json!({"games": [{
+            "profile": profile,
+            "name": "Preserved custom name",
+            "data": temp.path().join("AdvData"),
+            "executable": "test.exe"
+        }]});
+        let original = serde_json::to_vec_pretty(&value).unwrap();
+        std::fs::write(&path, &original).unwrap();
+        let config = crate::load(&path).unwrap();
+        assert_eq!(
+            serde_json::to_value(&config).unwrap()["games"],
+            value["games"]
+        );
+        let error = crate::check(config.games).unwrap_err();
+        assert!(format!("{error:#}").contains("native save format"));
+        assert_eq!(std::fs::read(&path).unwrap(), original);
+        assert!(!temp.path().join("AdvData").exists());
+    }
+}
+
+#[test]
 #[cfg(windows)]
 fn lock_tree_and_release() {
     let (temp, game) = fixture();

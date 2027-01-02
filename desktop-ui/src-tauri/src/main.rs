@@ -55,6 +55,11 @@ fn profiles() -> &'static [(&'static str, &'static str)] {
 }
 
 #[tauri::command]
+fn profile_policies() -> &'static [arisa32_bridge_core::ProfileSpec] {
+    arisa32_bridge_core::PROFILE_CATALOG
+}
+
+#[tauri::command]
 fn set_theme(app: AppHandle, theme: &str) -> Result<(), String> {
     let theme = match theme {
         "light" => Some(tauri::Theme::Light),
@@ -145,6 +150,7 @@ fn main() {
             updates::install_update,
             set_theme,
             profiles,
+            profile_policies,
             platform,
             quit
         ])

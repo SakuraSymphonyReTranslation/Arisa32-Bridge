@@ -6,6 +6,7 @@ mod lease;
 #[cfg(unix)]
 #[path = "lease_unix.rs"]
 mod lease;
+mod profiles;
 mod server;
 #[cfg(test)]
 mod tests;
@@ -24,32 +25,9 @@ use std::{
     sync::Arc,
 };
 
-// Stable IDs used by GameProfileRegistry on Android. Multiple installs may use one profile.
-pub const PROFILES: &[(&str, &str)] = &[
-    ("dcpc", "D.C. Plus Communication"),
-    ("dcws", "D.C. White Season"),
-    ("dcsv", "D.C. Summer Vacation"),
-    ("dcas", "D.C. After Seasons"),
-    ("dconsen", "D.C. Onsen Hen"),
-    ("dc2pc", "D.C. II Plus Communication"),
-    ("dc2sc", "D.C. II Spring Celebration"),
-    ("dc2ty", "D.C. II To You"),
-    ("dc2fl", "D.C. II Fall in Love"),
-    ("dc2dm", "D.C. II Dearest Marriage"),
-    ("dc2fy", "D.C. II Featuring Yun2!"),
-    ("dc3pp", "D.C. III Platinum Partner"),
-    ("dc3wy", "D.C. III With You"),
-    ("dc3dd", "D.C. III Dream Days"),
-    ("dc4", "D.C. 4"),
-    ("dc4ph", "D.C. 4 Plus Harmony"),
-    ("dal_segno", "Dal Segno"),
-    ("dalsegno_steam_adult", "Dal Segno (Steam 18+)"),
-    ("dalsegno_all_age", "Dal Segno (All Ages)"),
-    ("dsif", "Dal Segno in Future"),
-    ("cdcd", "C.D. Christmas Days ~Circus Disc Christmas Days~"),
-    ("cdcd2", "Circus Disk Christmas Days 2"),
-    ("tpsakura", "T.P. Sakura ~Time Paladin Sakura~"),
-];
+pub use profiles::{
+    PROFILE_CATALOG, PROFILE_MANIFEST_SHA256, PROFILES, ProfileSpec, require_remote_profile,
+};
 
 #[derive(Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]

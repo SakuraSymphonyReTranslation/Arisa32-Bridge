@@ -170,13 +170,18 @@ mod tests {
         assert_eq!(profile_for("DCSV.exe"), Some("dcsv"));
         assert_eq!(profile_for("DCAS.exe"), Some("dcas"));
         assert_eq!(profile_for("DCASLauncher.exe"), Some("dcas"));
-        assert_eq!(profile_for("DCOnsen.exe"), Some("dconsen"));
-        assert_eq!(profile_for("DC2FY.exe"), Some("dc2fy"));
-        assert_eq!(profile_for("CDCD.exe"), Some("cdcd"));
-        assert_eq!(profile_for("CDCD2.exe"), Some("cdcd2"));
-        assert_eq!(profile_for("TPSakura.exe"), Some("tpsakura"));
         assert_eq!(profile_for("DC2SCLauncher.exe"), Some("dc2sc"));
-        for exe in ["DST.exe", "dc3r.exe", "custom.exe", "dc4.ini"] {
+        for exe in [
+            "DST.exe",
+            "dc3r.exe",
+            "custom.exe",
+            "dc4.ini",
+            "DCOnsen.exe",
+            "DC2FY.exe",
+            "CDCD.exe",
+            "CDCD2.exe",
+            "TPSakura.exe",
+        ] {
             assert_eq!(profile_for(exe), None);
         }
     }
