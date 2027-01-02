@@ -99,4 +99,4 @@ Bridge menampilkan kemajuan unduhan dan memeriksa tanda tangan paket sebelum mem
 
 Pembaruan disiapkan untuk installer EXE/MSI di Windows, aplikasi Mac Intel/Apple Silicon, serta AppImage/DEB/RPM di Linux. Sistem mungkin meminta izin administrator, terutama untuk paket sistem Linux. Pasang Bridge lewat installer agar lokasi pemasangannya dikelola oleh sistem.
 
-Build lama yang belum mempunyai menu ini perlu diperbarui manual satu kali. Unduh installer terbaru, tutup Bridge, lalu pasang di lokasi yang sama tanpa menghapus pengaturannya. Build pengganti ini tetap v0.1.0. Pemeriksaan otomatis hanya menawarkan versi yang lebih tinggi.
+Build lama yang belum mempunyai menu ini perlu diperbarui manual satu kali. Unduh installer terbaru, tutup Bridge, lalu pasang di lokasi yang sama tanpa menghapus pengaturannya. Build v0.1.0 yang sudah memiliki updater dapat memeriksa v0.1.1 melalui menu ini. Pemeriksaan otomatis hanya menawarkan versi yang lebih tinggi.

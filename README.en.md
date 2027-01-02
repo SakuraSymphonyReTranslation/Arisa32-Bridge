@@ -54,20 +54,21 @@ Open **App updates** to check for newer versions. You can disable automatic chec
 
 <img src="docs/pictures/updates-en.png" width="1000" height="980" alt="Bridge in the dark theme with the app update settings open and automatic checks off">
 
-Older builds need one manual installation to gain this feature. The replacement v0.1.0 build keeps the same version number, so the updater will offer an update when a higher version becomes available. Read the [update guide](docs/guide.en.md#update-bridge).
+Older builds without an update menu need one manual installation. Builds of v0.1.0 that already include the updater can check for v0.1.1 through this menu. Read the [update guide](docs/guide.en.md#update-bridge).
 
 ## Supported games
 
-Bridge recognizes **23 profiles**. You can add up to **32 installations** from this list. Supply your own copies of the games.
+Bridge offers **18 Remote Play profiles** from the shared Android contract. You can add up to **32 installations** from this list. Supply your own copies of the games.
 
 | Series | Profiles |
 | --- | --- |
-| D.C. | Plus Communication, White Season, Summer Vacation, After Seasons, Onsen Hen |
-| D.C. II | Plus Communication, Spring Celebration, To You, Fall in Love, Dearest Marriage, Featuring Yun2! |
+| D.C. | Plus Communication, White Season, Summer Vacation, After Seasons |
+| D.C. II | Plus Communication, Spring Celebration, To You, Fall in Love, Dearest Marriage |
 | D.C. III | Platinum Partner, With You, Dream Days |
 | D.C.4 | D.C.4, Plus Harmony |
 | Dal Segno | Dal Segno, Steam 18+, All Ages, Dal Segno in Future |
-| Collab / Alt | C.D. Christmas Days \~Circus Disc Christmas Days\~, Circus Disk Christmas Days 2, T.P. Sakura \~Time Paladin Sakura\~ |
+
+Generic profiles such as Onsen Hen, Featuring Yun2!, C.D. Christmas Days, Circus Disk Christmas Days 2 and T.P. Sakura are not yet allowed for Remote Play because their native save format and Android profile have not been verified. Existing entries keep their ID and custom name but cannot be shared. There is no automatic configuration migration or deletion.
 
 [Local play on Android](https://github.com/SakuraSymphonyReTranslation/arisa32/blob/main/README.en.md#supported-games) supports additional titles. Language options depend on the edition and [patches on your computer](docs/guide.en.md#choose-a-game-language).
 

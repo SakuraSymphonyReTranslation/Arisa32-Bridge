@@ -99,4 +99,4 @@ Bridge shows download progress and verifies the package signature before install
 
 Update packages are configured for Windows EXE/MSI installers, Intel/Apple Silicon Mac apps and Linux AppImage/DEB/RPM. Your system may request administrator permission, especially for Linux system packages. Install Bridge through an installer so the system manages its installation location.
 
-Older builds without this menu need one manual installation. Download the current installer, close Bridge and install to the same location without deleting your settings. This replacement build remains v0.1.0. Automatic checks only offer higher versions.
+Older builds without this menu need one manual installation. Download the current installer, close Bridge and install to the same location without deleting your settings. Builds of v0.1.0 that already include the updater can check for v0.1.1 through this menu. Automatic checks only offer higher versions.

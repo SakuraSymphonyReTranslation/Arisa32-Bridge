@@ -54,20 +54,21 @@ Buka **Pembaruan aplikasi** untuk memeriksa versi baru. Pemeriksaan otomatis bis
 
 <img src="docs/pictures/updates-id.png" width="1000" height="980" alt="Tema gelap dan menu pembaruan Bridge dengan pemeriksaan otomatis dimatikan">
 
-Build lama perlu dipasang ulang secara manual satu kali untuk memperoleh fitur ini. Penggantian build v0.1.0 tetap memakai nomor versi yang sama, sehingga updater baru akan menawarkan pembaruan ketika versi lebih tinggi tersedia. Baca [panduan pembaruan](docs/guide.md#perbarui-bridge).
+Build lama yang belum memiliki menu pembaruan perlu dipasang ulang secara manual satu kali. Build v0.1.0 yang sudah memiliki updater dapat memeriksa v0.1.1 melalui menu ini. Baca [panduan pembaruan](docs/guide.md#perbarui-bridge).
 
 ## Game yang bisa dibagikan
 
-Bridge mengenali **23 profil**. Anda bisa menambahkan hingga **32 instalasi** dari daftar ini. Sediakan sendiri salinan game yang Anda miliki.
+Bridge menyediakan **18 profil Remote Play** dari kontrak bersama Android. Anda bisa menambahkan hingga **32 instalasi** dari daftar ini. Sediakan sendiri salinan game yang Anda miliki.
 
 | Seri | Profil |
 | --- | --- |
-| D.C. | Plus Communication, White Season, Summer Vacation, After Seasons, Onsen Hen |
-| D.C. II | Plus Communication, Spring Celebration, To You, Fall in Love, Dearest Marriage, Featuring Yun2! |
+| D.C. | Plus Communication, White Season, Summer Vacation, After Seasons |
+| D.C. II | Plus Communication, Spring Celebration, To You, Fall in Love, Dearest Marriage |
 | D.C. III | Platinum Partner, With You, Dream Days |
 | D.C.4 | D.C.4, Plus Harmony |
 | Dal Segno | Dal Segno, Steam 18+, All Ages, Dal Segno in Future |
-| Collab / Alt | C.D. Christmas Days \~Circus Disc Christmas Days\~, Circus Disk Christmas Days 2, T.P. Sakura \~Time Paladin Sakura\~ |
+
+Profil generik seperti Onsen Hen, Featuring Yun2!, C.D. Christmas Days, Circus Disk Christmas Days 2, dan T.P. Sakura belum diizinkan untuk Remote Play karena format save asli dan profil Android-nya belum terverifikasi. Entri lama tetap menyimpan ID dan nama kustomnya, tetapi tidak dapat dibagikan. Tidak ada migrasi atau penghapusan konfigurasi otomatis.
 
 [Daftar game lokal di Android](https://github.com/SakuraSymphonyReTranslation/arisa32#game-yang-didukung) lebih luas. Pilihan bahasa mengikuti edisi dan [patch yang ada di PC](docs/guide.md#pilih-bahasa-game).
 
