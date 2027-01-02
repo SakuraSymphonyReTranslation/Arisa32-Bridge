@@ -40,7 +40,9 @@ async function main() {
   try {
     const context = await browser.newContext({viewport: {width: 850, height: 670}, colorScheme: 'light'});
     await context.addInitScript(games => {
-      window.test = {phase: 'running', active: games[0], preparing: false, config: {pc: null, phone: null, desktop_json: '', games}, calls: [], listeners: {}};
+      const override = localStorage.getItem('test-games');
+      if (override) games = JSON.parse(override);
+      window.test = {phase: override ? 'stopped' : 'running', active: override ? null : games[0], preparing: false, config: {pc: null, phone: null, desktop_json: '', games}, calls: [], listeners: {}};
       test.update = {automatic: localStorage.getItem('test-auto') !== 'off', current: '0.1.0', phase: 'idle', version: null, downloaded: 0, total: null};
       window.__TAURI__ = {
         event: {listen: async (name, handler) => {test.listeners[name] = handler;}},
@@ -66,6 +68,7 @@ async function main() {
               test.update.phase = 'install_error';
               test.listeners['update-changed']({payload: structuredClone(test.update)}); return;
             case 'profiles': return [['dcsv', 'D.C. Summer Vacation'], ['dc4ph', 'D.C. 4 Plus Harmony']];
+            case 'profile_policies': return [{id: 'dconsen', display_name: 'D.C. Onsen Hen', remote_play_policy: 'deny'}];
             case 'platform': return [true, false];
             case 'load_config': return structuredClone(test.config);
             case 'lan_networks': return [{pc: '192.168.100.4', name: 'Test network'}];
@@ -341,6 +344,30 @@ async function main() {
     await page.locator('#stop').click();
     await page.locator('#start:not(:disabled)').waitFor();
     checks.push('Google configuration errors explain the package problem in Indonesian and English, fit both themes and the minimum window size, keep JSON optional and allow retry.');
+    for (const language of ['id', 'en']) {
+      await page.locator('#language').selectOption(language);
+      await page.evaluate(() => {
+        localStorage.setItem('test-games', JSON.stringify([{profile: 'dconsen', name: 'Preserved custom name', data: 'C:/fixture/AdvData', executable: 'DCOnsen.exe'}]));
+      });
+      await page.reload();
+      await page.locator('#start:not(:disabled)').waitFor();
+      await page.locator('#advanced > summary').click();
+      await page.locator('#check:not(:disabled)').waitFor();
+      assert.equal(await page.locator('#games select').inputValue(), 'dconsen');
+      assert.equal(await page.locator('#games option[value="dconsen"]').isDisabled(), true);
+      await page.locator('#check').click();
+      const expected = language === 'id' ? 'Remote Play belum tersedia' : 'Remote Play is unavailable';
+      await page.waitForFunction(expected => document.getElementById('message').textContent.includes(expected), expected);
+      await page.locator('#start').click();
+      await page.waitForFunction(expected => document.getElementById('message').textContent.includes(expected), expected);
+      assert.equal(await page.evaluate(() => test.calls.some(call => ['check_games', 'start_bridge', 'save_config'].includes(call.name))), false);
+      assert.equal(await page.evaluate(() => test.config.games[0].profile), 'dconsen');
+      assert.equal(await page.evaluate(() => test.config.games[0].name), 'Preserved custom name');
+      await page.setViewportSize({width: 470, height: 460});
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      await page.setViewportSize({width: 850, height: 670});
+    }
+    checks.push('Denied legacy profiles keep their stored ID and custom name, show a disabled selection and explain the Remote Play restriction in both languages.');
     assert.deepEqual(errors, []);
     await fs.writeFile(path.join(output, 'results.json'), JSON.stringify({checks, contrasts}, null, 2));
     console.log(checks.map(check => 'PASS ' + check).join('\n'));

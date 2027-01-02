@@ -425,6 +425,7 @@ impl Catalog {
     }
 
     pub(crate) fn scan(game: Game, previous: Option<&Self>) -> Result<Self> {
+        crate::require_remote_profile(&game.profile)?;
         ensure!(
             valid_part(&game.name)
                 && game.name.len() <= 100

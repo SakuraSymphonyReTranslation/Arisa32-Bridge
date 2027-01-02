@@ -32,6 +32,8 @@ const messages = {
     unix: 'Selama bermain, jangan jalankan atau ubah game di komputer ini. Aplikasi lain bisa mengabaikan kunci file.',
     unavailable: 'Buka Arisa32 Bridge lewat aplikasi desktop.', needGames: 'Tambahkan setidaknya satu game.',
     needProfile: 'Pilih profil untuk setiap game.', duplicate: 'Game ini sudah ada dalam daftar.',
+    profileUnavailable: 'Remote Play belum tersedia untuk {name}. Profil Android dan format save PC-nya belum diverifikasi. Entri lama tetap tersimpan. Hapus dari daftar berbagi untuk melanjutkan.',
+    remoteUnavailable: 'Remote Play belum tersedia',
     badAddress: 'Periksa jaringan PC atau kosongkan batas IP HP untuk memakai deteksi otomatis.',
     missingOAuth: 'Periksa konfigurasi Google untuk Arisa32 Bridge di PC ini.',
     badDesktop: 'Pilih file JSON klien Desktop Arisa32 Bridge yang sesuai.',
@@ -75,6 +77,8 @@ const messages = {
     unix: 'Keep the game closed and its files unchanged while playing. Other apps can ignore file locks.',
     unavailable: 'Open Arisa32 Bridge from the desktop app.', needGames: 'Add at least one game.',
     needProfile: 'Choose a profile for each game.', duplicate: 'This game is already on the list.',
+    profileUnavailable: 'Remote Play is unavailable for {name}. Its Android profile and PC save format have not been verified. The existing entry is preserved. Remove it from the shared list to continue.',
+    remoteUnavailable: 'Remote Play unavailable',
     badAddress: 'Check the selected PC network or clear the optional phone IP restriction.',
     missingOAuth: 'Check the Google settings for Arisa32 Bridge on this PC.',
     badDesktop: 'Select the matching Arisa32 Bridge Desktop client JSON file.',
@@ -93,6 +97,7 @@ const messages = {
 const native = window.__TAURI__;
 const invoke = (command, args) => native.core.invoke(command, args);
 let profiles = new Map();
+let profilePolicies = new Map();
 let games = [];
 let previousGames = null;
 let phase = 'stopped';
@@ -267,7 +272,13 @@ function renderGames() {
     const select = row.querySelector('select');
     select.add(new Option(t('choose'), ''));
     for (const [id, title] of profiles) select.add(new Option(title, id));
-    select.value = profiles.has(game.profile) ? game.profile : '';
+    const policy = profilePolicies.get(game.profile);
+    if (policy?.remote_play_policy === 'deny') {
+      const option = new Option(policy.display_name + ' (' + t('remoteUnavailable') + ')', game.profile);
+      option.disabled = true;
+      select.add(option);
+    }
+    select.value = profiles.has(game.profile) || policy ? game.profile : '';
     select.onchange = () => {
       game.profile = select.value;
       game.name = profiles.get(select.value) || '';
@@ -391,6 +402,10 @@ function validateGames() {
   const incomplete = games.findIndex(game => !profiles.has(game.profile));
   if (incomplete >= 0) {
     $('games').querySelectorAll('select')[incomplete].scrollIntoView({block: 'center'});
+    const policy = profilePolicies.get(games[incomplete].profile);
+    if (policy?.remote_play_policy === 'deny') {
+      throw new Error(t('profileUnavailable').replace('{name}', policy.display_name));
+    }
     throw new Error(t('needProfile'));
   }
 }
@@ -533,6 +548,7 @@ run(async () => {
   if (native) {
     await invoke('set_theme', {theme: window.bridgeTheme.preference});
     profiles = new Map(await invoke('profiles'));
+    profilePolicies = new Map((await invoke('profile_policies')).map(policy => [policy.id, policy]));
     await native.event.listen('confirm-quit', () => end('quit', true));
     await native.event.listen('bridge-changed', () => refresh().catch(failure));
     await window.bridgeUpdates.init(native, language);

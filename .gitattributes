@@ -4,3 +4,7 @@
 *.png binary
 *.ico binary
 *.icns binary
+/profiles/*.json text eol=lf
+/tools/profile_catalog.py text eol=lf
+/tools/test_profile_catalog.py text eol=lf
+/src/profiles_generated.rs text eol=lf
